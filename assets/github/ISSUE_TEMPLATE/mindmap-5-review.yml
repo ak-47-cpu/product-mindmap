@@ -1,0 +1,22 @@
+name: "Mind map · Review"
+description: "A UX review or a persona/usability test, and the capabilities it looked at. It's what moves a capability to 'validated'."
+title: "Review: "
+labels: ["mindmap", "mindmap:review"]
+body:
+  - type: dropdown
+    id: kind
+    attributes: { label: "Kind", options: ["ux", "persona"], default: 0 }
+    validations: { required: true }
+  - type: input
+    id: persona
+    attributes: { label: "Persona id (for persona tests)", placeholder: "maya" }
+  - type: input
+    id: date
+    attributes: { label: "Date", placeholder: "2027-01-14" }
+  - type: input
+    id: url
+    attributes: { label: "Report URL" }
+  - type: input
+    id: capabilities
+    attributes: { label: "Capabilities it covered", description: "Comma-separated capability ids.", placeholder: "photo-id, one-plant" }
+    validations: { required: true }

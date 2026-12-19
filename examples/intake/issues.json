@@ -1,0 +1,186 @@
+[
+ {
+  "number": 1,
+  "title": "Mind map · Product brief",
+  "labels": [
+   {
+    "name": "mindmap"
+   },
+   {
+    "name": "mindmap:product"
+   }
+  ],
+  "state": "OPEN",
+  "url": "https://github.com/acme/fernly/issues/1",
+  "body": "### Product name\n\nFernly\n\n### Emoji\n\n🌿\n\n### Two-sentence description\n\nFernly is a plant-care app for people who love plants but forget them. Snap a photo, and it tells you what each plant needs this week.\n\n### Vision (lead line)\n\nA world where every plant on a windowsill gets to grow old.\n\n### Vision (up to two supporting lines)\n\nNobody has to remember what each one needs.\nNobody feels guilty about a droopy leaf.\n\n### Mission\n\nLearn each plant from a photo, and tell you the one thing it needs today.\n\n### Promises\n\nSnap and done | One photo adds a plant.\nOne thing today | See the one plant that needs you, and why.\nKind, always | A plant you lost is a lesson, never a red mark.\n\n### What we'll never do\n\nNo streaks, no guilt, no selling your photos.\n\n### Honest note\n\nSome of this is still being grown.\n\n### Areas\n\nadd | Add plants | Get every plant in, in seconds\ncare | Care | Know what each plant needs, today | #7bd389\n\n### Connections between areas\n\nadd -> care | Known on arrival | A plant added by photo already has a care plan.\n\n### Colour theme\n\nlagoon\n\n### Pastel depth\n\nsoft\n\n### Fonts (optional)\n\n_No response_"
+ },
+ {
+  "number": 2,
+  "title": "Capability: Snap a photo, Fernly names the plant",
+  "labels": [
+   {
+    "name": "mindmap"
+   },
+   {
+    "name": "mindmap:capability"
+   }
+  ],
+  "state": "OPEN",
+  "url": "u2",
+  "body": "### Capability id\n\nphoto-id\n\n### Area id\n\nadd\n\n### Group\n\nSnap it › One plant\n\n### Status\n\nauto (from tickets)\n\n### Description\n\nPoint the camera at a plant; Fernly suggests what it is.\n\n### Story (in the user's words)\n\nI hold my phone up to the fern and it says 'Boston fern?'.\n\n### Tickets\n\n#10\nhttps://github.com/acme/fernly/issues/13\n\n### Designs\n\nSnap flow | https://example.com/figma\n\n### Screenshot URL\n\n_No response_\n\n### Done when\n\nNames the plant in under 3 seconds\n\n### Edge cases\n\nBlurry photo\n\n### Platforms\n\niPhone, Android, Web upload\n\n### Depends on\n\none-plant\n\n### Risks\n\n_No response_"
+ },
+ {
+  "number": 3,
+  "title": "Capability: One plant that needs you, with why",
+  "labels": [
+   {
+    "name": "mindmap"
+   },
+   {
+    "name": "mindmap:capability"
+   }
+  ],
+  "state": "OPEN",
+  "url": "u3",
+  "body": "### Capability id\n\none-plant\n\n### Area id\n\ncare\n\n### Group\n\nToday\n\n### Status\n\nauto (from tickets)\n\n### Description\n\nToday shows the single plant most in need, and the reason.\n\n### Story (in the user's words)\n\n_No response_\n\n### Tickets\n\n#11\nSay why | built | tested\n\n### Designs\n\n_No response_\n\n### Screenshot URL\n\n_No response_"
+ },
+ {
+  "number": 4,
+  "title": "Capability: Holiday mode for a plant sitter",
+  "labels": [
+   {
+    "name": "mindmap"
+   },
+   {
+    "name": "mindmap:capability"
+   }
+  ],
+  "state": "OPEN",
+  "url": "u4",
+  "body": "### Capability id\n\nholiday\n\n### Area id\n\ncare\n\n### Group\n\nSeasons\n\n### Status\n\nauto (from tickets)\n\n### Description\n\nA simple list for whoever waters while you're away.\n\n### Tickets\n\n#12"
+ },
+ {
+  "number": 5,
+  "title": "Persona: Maya",
+  "labels": [
+   {
+    "name": "mindmap"
+   },
+   {
+    "name": "mindmap:persona"
+   }
+  ],
+  "state": "OPEN",
+  "url": "u5",
+  "body": "### Persona id\n\nmaya\n\n### Archetype\n\nThe Busy Plant Parent\n\n### Who they are to us\n\nWho we build for\n\n### Who they are\n\n31, nurse on rotating shifts.\n\n### In their words\n\nI love them. I just can't remember who drank on Sunday.\n\n### What the product is to them\n\nA memory for her plants.\n\n### What they need\n\n- Know which plant needs her today\n- No guilt\n\n### What gets in the way\n\nRed overdue badges\n\n### Jobs\n\nAdd a new plant | photo-id\nWater the right plant | one-plant\n\n### Facts\n\n31 | Leeds, UK | Nurse on rotating shifts | Lives with her partner and a cat\n\n### Main device and screen\n\niPhone 13 | 390×844, touch, one-handed\n\n### Tech comfort\n\nConfident user, not a tinkerer\n\n### Patience\n\nLow: gives up after two confusing screens\n\n### Devices\n\niPhone 13\n\n### Apps they live in\n\nWhatsApp\nInstagram\n\n### Apps they gave up on\n\nPlanta (a 7-day trial)\n\n### Accessibility\n\nTired eyes after night shifts\nOften one-handed\n\n### When and where they use it\n\nBefore a night shift, 2 minutes in the kitchen\n\n### Goals\n\nKeep all fourteen plants alive\n\n### Fears and objections\n\nAnother app that nags\n\n### Habits\n\nWaters everything on Sunday\n\n### What drives them\n\nPlants make the flat feel like home\n\n### Personality\n\nPlanner ↔ improviser | Improviser\n\n### A good day\n\nWaters the one plant it shows, and forgets plants until tomorrow.\n\n### UI review lens\n\nCan Maya see today's plant within 3 seconds?\nCan every main action be done one-handed?\nIs any text hard to read in dim light?\n\n### Based on\n\nresearch\n\n### Hair\n\nlong\n\n### Colours\n\n#e9b996 | #2b1d18 | #cfeedd\n\n### Extras\n\nglasses #333333, stripes #2f3d6b #ffffff\n\n### Source\n\nResearch notes, Jan 2027 | https://example.com/research"
+ },
+ {
+  "number": 6,
+  "title": "Persona: Greta",
+  "labels": [
+   {
+    "name": "mindmap"
+   },
+   {
+    "name": "mindmap:persona"
+   }
+  ],
+  "state": "OPEN",
+  "url": "u6",
+  "body": "### Persona id\n\ngreta\n\n### Archetype\n\nThe Botanist\n\n### Who they are to us\n\nWho we're not for\n\n### Who they are\n\n54, keeps a soil pH spreadsheet.\n\n### In their words\n\nWhere do I enter the NPK ratio?\n\n### Jobs\n\nLog a feed | one-plant\n\n### Hair\n\nbob\n\n### Colours\n\n#f5d6c0 | #b8b8b8 | #e6e3ea\n\n### Extras\n\nbeard short"
+ },
+ {
+  "number": 7,
+  "title": "Journey: A normal Tuesday",
+  "labels": [
+   {
+    "name": "mindmap"
+   },
+   {
+    "name": "mindmap:journey"
+   }
+  ],
+  "state": "OPEN",
+  "url": "u7",
+  "body": "### Summary\n\nOne plant, one minute.\n\n### Steps\n\nSee today's plant | The monstera needs water. | one-plant\nAdd the new one | One photo. | photo-id"
+ },
+ {
+  "number": 8,
+  "title": "Review: Maya tries Today",
+  "labels": [
+   {
+    "name": "mindmap"
+   },
+   {
+    "name": "mindmap:review"
+   }
+  ],
+  "state": "CLOSED",
+  "stateReason": "COMPLETED",
+  "url": "u8",
+  "body": "### Kind\n\npersona\n\n### Persona id (for persona tests)\n\nmaya\n\n### Date\n\n2027-01-14\n\n### Report URL\n\n_No response_\n\n### Capabilities it covered\n\none-plant, photo-id"
+ },
+ {
+  "number": 9,
+  "title": "Nightly photo backup",
+  "labels": [
+   {
+    "name": "mindmap:hood"
+   }
+  ],
+  "state": "CLOSED",
+  "stateReason": "COMPLETED",
+  "url": "u9",
+  "body": ""
+ },
+ {
+  "number": 10,
+  "title": "Plant recognition from a photo",
+  "labels": [
+   {
+    "name": "tested"
+   },
+   {
+    "name": "release:R1"
+   }
+  ],
+  "state": "CLOSED",
+  "stateReason": "COMPLETED",
+  "url": "u10",
+  "body": ""
+ },
+ {
+  "number": 11,
+  "title": "Pick today's plant",
+  "labels": [
+   {
+    "name": "in progress"
+   }
+  ],
+  "state": "OPEN",
+  "url": "u11",
+  "body": ""
+ },
+ {
+  "number": 12,
+  "title": "Holiday list",
+  "labels": [],
+  "state": "CLOSED",
+  "stateReason": "NOT_PLANNED",
+  "url": "u12",
+  "body": ""
+ },
+ {
+  "number": 13,
+  "title": "Ask when unsure",
+  "labels": [
+   {
+    "name": "tested"
+   }
+  ],
+  "state": "CLOSED",
+  "stateReason": "COMPLETED",
+  "url": "u13",
+  "body": ""
+ }
+]

@@ -1,0 +1,695 @@
+<title>/*TITLE*/</title>
+<!-- product-mindmap template. scripts/build.mjs fills the title, fonts, theme and data placeholders from a map JSON. Edit the content in the JSON, the look here. -->
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="/*FONTS_URL*/">
+<style>
+/* One huge mind map on a pannable, zoomable canvas. Every node is a pastel pillow; links are soft rounded curves.
+   Levels open and close as a whole (1–4) or one node at a time. All detail lives inside the map, in detail cards. */
+:root{
+  --bg:#fbf6f2; --ink:#3e3552; --mut:#857b98; --line:#ece3f1;
+  --g1:#ffd4e4; --g2:#d0ecff; --g3:#d3f3e1; --g4:#e4d9ff; --r1:#ffdcec; --r2:#e6ccff; --r3:#c9defc;
+  --acc:#7c62e6; --acc2:#a78bfa; --acc-ink:var(--acc-ink); --acc-soft:var(--acc-soft); --acc-line:var(--acc-line);
+  --lb0:#b9a8ea; --lb1:#82b6f0; --lb2:#f5c04f; --lb3:#62c993; --lb4:#55c3ce; --lb5:#ef82ac;
+  --lb0d:#9686c9; --lb1d:#5e93cf; --lb2d:#d29c2d; --lb3d:#40a671; --lb4d:#36a0ab; --lb5d:#cc608a;
+  --lv0:#dcd2f3; --lv0i:#7a6ca6; --lv1:#c0dcfc; --lv1i:#3d6dad; --lv2:#ffdb8f; --lv2i:#9a630a;
+  --lv3:#b2e8cb; --lv3i:#2a8659; --lv4:#ade6ec; --lv4i:#1f7b84; --lv5:#ffbfd8; --lv5i:#b33d6c;
+  --puff:inset 0 -9px 18px rgba(110,80,150,.09),inset 0 9px 14px rgba(255,255,255,.95),0 16px 30px -16px rgba(110,80,150,.42),0 3px 7px -3px rgba(110,80,150,.14);
+  --puff-sm:inset 0 -4px 9px rgba(110,80,150,.10),inset 0 4px 7px rgba(255,255,255,.95),0 7px 15px -7px rgba(110,80,150,.38);
+  --puff-in:inset 0 4px 10px rgba(110,80,150,.16),inset 0 -3px 6px rgba(255,255,255,.9);
+  --disp:"Baloo 2",ui-rounded,system-ui,sans-serif; --font:"Nunito",ui-rounded,system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#stage{position:fixed;inset:0;overflow:hidden;cursor:grab;touch-action:none;
+  background:radial-gradient(circle,rgba(150,120,190,.13) 1.2px,transparent 1.6px) 0 0/26px 26px,
+  radial-gradient(40% 30% at 8% 10%,var(--g1),transparent 70%),radial-gradient(38% 30% at 92% 12%,var(--g2),transparent 70%),
+  radial-gradient(45% 35% at 80% 80%,var(--g3),transparent 70%),radial-gradient(40% 30% at 12% 85%,var(--g4),transparent 70%),var(--bg)}
+#stage.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-select:none}
+#links{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.node{position:absolute;left:0;top:0;will-change:transform}
+
+/* pillows */
+.nb{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:28px;position:relative;transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
+.nb:hover{transform:translateY(-2px) scale(1.01)}
+.nb:active{transform:scale(.97)}
+.nb:focus-visible{outline:3px solid var(--acc-line);outline-offset:4px}
+.knob{position:absolute;right:-15px;top:50%;margin-top:-15px;min-width:30px;height:30px;padding:0 7px;border-radius:999px;display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:13px;color:var(--ci,var(--acc-ink));
+  background:radial-gradient(circle at 35% 28%,#fff 0 30%,var(--c,#efe8ff) 100%);box-shadow:var(--puff-sm)}
+.left .knob{right:auto;left:-15px}
+.dim{opacity:.22;filter:saturate(.5)}
+.node.hit .nb{box-shadow:0 0 0 4px var(--acc-line),var(--puff)}
+.mcount{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--acc-soft);color:var(--acc-ink);font-size:11.5px;font-weight:800}
+
+.root .nb{width:210px;height:210px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:18px;
+  background:radial-gradient(circle at 34% 26%,#fff 0 12%,var(--r1) 38%,var(--r2) 72%,var(--r3) 100%);
+  box-shadow:inset -14px -18px 30px rgba(120,80,170,.18),inset 12px 12px 24px rgba(255,255,255,.9),0 30px 50px -22px rgba(120,80,170,.55)}
+.root h1{margin:0;font-family:var(--disp);font-size:27px;line-height:1;font-weight:800}
+.root small{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-top:4px}
+.root .beads{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.root .beads span{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--c);color:var(--ci)}
+
+.area .nb,.journey .nb,.hood .nb{padding:16px 22px 16px 18px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;border-radius:32px;
+  background:linear-gradient(160deg,#fff 0%,var(--soft) 55%,var(--c) 140%);box-shadow:var(--puff)}
+.num{grid-row:span 3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:21px;color:var(--ci);
+  background:radial-gradient(circle at 34% 28%,#fff 0 18%,var(--c) 80%);box-shadow:inset -3px -4px 7px rgba(110,80,150,.16),0 5px 10px -4px rgba(110,80,150,.45)}
+.area h2,.journey h2,.hood h2{margin:0;font-family:var(--disp);font-size:22px;line-height:1.05;font-weight:800}
+.area p,.journey p,.hood p{margin:0;color:var(--mut);font-size:12.5px;line-height:1.35}
+.meta{grid-column:2;display:grid;gap:5px;margin-top:4px}
+.meta small{font-size:11.5px;font-weight:700;color:var(--mut)}
+
+.group .nb,.step .nb{padding:12px 20px 12px 16px;border-radius:26px;background:linear-gradient(165deg,#fff 0%,var(--soft) 150%);box-shadow:var(--puff-sm);display:grid;gap:6px}
+.group h3,.step h3{margin:0;font-family:var(--disp);font-size:17.5px;line-height:1.1;font-weight:700}
+.group small{font-size:11.5px;font-weight:700;color:var(--mut)}
+.step .nb{grid-template-columns:auto 1fr;gap:6px 12px;align-items:start}
+.step .num{grid-row:span 2;width:34px;height:34px;font-size:16px}
+.step p{margin:0;font-size:12.5px;color:#5b5170;line-height:1.4}
+
+.cap .nb{padding:10px 20px 10px 12px;border-radius:22px;background:linear-gradient(165deg,#fff 0%,#fffdfb 60%,var(--soft) 180%);box-shadow:var(--puff-sm);display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center}
+.cap .t{font-weight:800;font-size:14px;line-height:1.25}
+.cap .t.idea{color:var(--mut);font-style:italic;font-weight:700}
+.cap .bs{grid-column:2;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+
+/* marks, ladder, bars, badges */
+.mk{flex:none;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:900;color:#fff}
+.mk.lv0{background:#fbf9ff;border:2px dashed var(--lb0)}
+.mk.lv1{background:radial-gradient(circle at 35% 30%,#fff 0 25%,#f4f8ff 60%);border:3px solid var(--lb1)}
+.mk.lv2{background:linear-gradient(90deg,var(--lb2) 0 50%,#fffaf0 50%);border:2.5px solid var(--lb2d)}
+.mk.lv3{background:radial-gradient(circle at 34% 28%,#fff 0 7%,var(--lb3) 40%,var(--lb3d) 100%);box-shadow:inset -2px -3px 5px rgba(30,110,70,.25),0 3px 6px -2px rgba(40,140,90,.5)}
+.mk.lv4{background:radial-gradient(circle at 34% 28%,#fff 0 7%,var(--lb4) 40%,var(--lb4d) 100%);box-shadow:inset -2px -3px 5px rgba(20,100,110,.25),0 3px 6px -2px rgba(30,130,140,.5)}
+.mk.lv5{background:radial-gradient(circle at 34% 28%,#fff 0 7%,var(--lb5) 40%,var(--lb5d) 100%);box-shadow:inset -2px -3px 5px rgba(150,40,80,.25),0 3px 6px -2px rgba(200,70,120,.5)}
+.mk.lv3::after,.mk.lv4::after{content:"✓"}.mk.lv5::after{content:"★";font-size:11px}
+.lad{display:inline-flex;gap:3px;align-items:center;margin-right:2px}
+.lad i{width:10px;height:10px;border-radius:50%;background:#f1ebf4;box-shadow:inset 0 2px 3px rgba(110,80,150,.18)}
+.lad i.on{box-shadow:inset 0 -2px 3px rgba(0,0,0,.08),inset 0 2px 2px rgba(255,255,255,.8),0 2px 3px -1px rgba(110,80,150,.35)}
+.l0.on,.sbar .l0{background:var(--lb0)!important}.l1.on,.sbar .l1{background:var(--lb1)!important}.l2.on,.sbar .l2{background:var(--lb2)!important}.l3.on,.sbar .l3{background:var(--lb3)!important}.l4.on,.sbar .l4{background:var(--lb4)!important}.l5.on,.sbar .l5{background:var(--lb5)!important}
+.sbar{display:flex;height:11px;border-radius:999px;overflow:hidden;background:#f3edf5;box-shadow:var(--puff-in)}
+.sbar span{height:100%;box-shadow:inset 0 3px 3px rgba(255,255,255,.6)}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;background:#f4eef6;color:var(--mut);white-space:nowrap}
+.badge.t{background:var(--lv4);color:var(--lv4i)}.badge.u{background:#ffe9d6;color:#a2551b}.badge.p{background:var(--lv5);color:var(--lv5i)}.badge.d{background:#eee6ff;color:var(--acc-ink)}
+.badge.j{background:#e6f4ff;color:#3d6dad}.badge.w{background:#fff1d9;color:#9a630a}.badge.c{background:#ffe2ee;color:#b33d6c}
+
+/* personas: the people the map is for, as characters above the root */
+.av{display:inline-grid;place-items:center;flex:none;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 28%,#fff 0 12%,var(--pbg) 72%);
+  box-shadow:inset -6px -8px 14px rgba(110,80,150,.18),inset 5px 5px 10px rgba(255,255,255,.7),0 10px 20px -10px rgba(110,80,150,.55)}
+.av svg{display:block}
+.persona .nb{padding:14px 12px 14px;border-radius:32px;text-align:center;display:grid;justify-items:center;gap:3px;background:linear-gradient(165deg,#fff 0%,var(--soft) 60%,var(--c) 150%);box-shadow:var(--puff)}
+.persona h3{margin:6px 0 0;font-family:var(--disp);font-size:19px;line-height:1;font-weight:800}
+.persona small{font-size:12px;font-weight:700;color:var(--mut)}
+.ptag{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:800;background:var(--c);color:var(--ci)}
+.persona.anti .nb{opacity:.78;box-shadow:var(--puff-sm),inset 0 0 0 2px rgba(150,140,170,.35)}
+.persona.anti .ptag{background:#ece9f1;color:#7a7290}
+.persona.lens .nb{box-shadow:0 0 0 4px var(--ci),var(--puff)}
+.pcard .phead{display:flex;gap:14px;align-items:center}
+.pcard h2{margin:0;font-family:var(--disp);font-size:24px;line-height:1;font-weight:800}
+.pcard .phead small{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin-top:3px}
+.pcard .role{margin:12px 0 0;line-height:1.5}
+.pcard .quote::before{content:"In their words · "}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.plist li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35}
+.plist li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;margin-top:4px;background:var(--c);box-shadow:inset 0 -1px 2px rgba(0,0,0,.12)}
+.plist.no li::before{background:#efe9f3}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.facts div{padding:7px 10px;border-radius:14px;background:#faf6fb;font-size:12.5px;line-height:1.3}
+.facts b{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.lens li::before{content:"☐";background:none!important;box-shadow:none!important;width:auto;height:auto;margin-top:0;color:var(--ci)}
+.scales{display:grid;gap:4px;font-size:12.5px}.scales span{color:var(--mut)}
+.tried{display:flex;flex-wrap:wrap;gap:6px}
+.tried .chip .av{width:22px!important;height:22px!important}
+.tried .chip .av svg{width:22px;height:22px}
+
+/* the why card: who the product is for and where it's going, under the root */
+.whypill{display:inline-block;margin-top:7px;padding:3px 11px;border-radius:999px;font-size:11.5px;font-weight:800;color:var(--acc-ink);background:#fff;box-shadow:var(--puff-sm)}
+.why .wh{font-family:var(--disp);font-size:26px;font-weight:800;line-height:1.05;margin:0}
+.why .lead{margin:10px 0 0;font-size:15px;line-height:1.5}
+.why .vis{margin:4px 0 0;font-family:var(--disp);font-size:21px;font-weight:700;line-height:1.2;color:var(--acc-ink)}
+.why .vsub{margin:6px 0 0;color:#5b5170;line-height:1.45}
+.why .mis{margin:4px 0 0;padding:10px 14px;border-radius:18px;background:linear-gradient(165deg,#fff,#f4efff);box-shadow:var(--puff-in);font-weight:700;line-height:1.45}
+.prom{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prom div{padding:10px 12px;border-radius:18px;background:linear-gradient(165deg,#fff,var(--pc) 220%);box-shadow:var(--puff-sm);font-size:13px;line-height:1.4}
+.prom b{display:block;font-family:var(--disp);font-size:15.5px;margin-bottom:2px}
+.why .never{margin:0;font-weight:700}
+.why .honest{margin:12px 0 0;font-size:12.5px;color:var(--mut)}
+
+/* setup: readiness in the toolbar, and dashed placeholders where a section is still missing */
+#setup{top:76px;right:12px;width:420px;max-height:75%;overflow:auto}
+.rd{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:14px;background:#faf6fb;font-size:12.5px;line-height:1.35;margin-top:6px}
+.rd i{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:900}
+.rd.yes i{background:var(--lv3);color:var(--lv3i)}.rd.part i{background:var(--lv2);color:var(--lv2i)}.rd.no i{background:var(--lv5);color:var(--lv5i)}
+.rd b{display:block;font-size:13px}.rd span{color:var(--mut)}.rd small{display:block;margin-top:3px;color:var(--ink)}
+.rd a{color:var(--acc-ink);font-weight:800}
+.score-hi{background:var(--lv3)!important;color:var(--lv3i)}.score-mid{background:var(--lv2)!important;color:var(--lv2i)}.score-lo{background:var(--lv5)!important;color:var(--lv5i)}
+.ghost .gbox{padding:16px 18px;border-radius:28px;border:2.5px dashed var(--acc-line);background:rgba(255,255,255,.55);text-align:center;display:grid;gap:6px;justify-items:center}
+.ghost .gbox b{font-family:var(--disp);font-size:18px}
+.ghost .gbox p{margin:0;font-size:12.5px;color:var(--mut);line-height:1.4}
+.ghost .gbox small{font-size:11.5px;color:var(--mut)}
+
+/* detail cards */
+.detail{border-radius:28px;padding:18px 20px 16px;background:linear-gradient(170deg,#fffefd 0%,#fdf7fb 100%);box-shadow:var(--puff);cursor:auto;font-size:13.5px}
+.detail .top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.lvpill{display:inline-flex;gap:7px;align-items:center;font-weight:800;font-size:12.5px;padding:4px 12px 4px 5px;border-radius:999px;background:var(--c);color:var(--ci);box-shadow:var(--puff-sm)}
+.lvpill .mk{width:18px;height:18px;font-size:10px}
+.detail .desc{margin:10px 0 0;line-height:1.5}
+.quote{margin:10px 0 0;padding:10px 14px;border-radius:18px;background:linear-gradient(165deg,#fff8fb,#fdf0f6);box-shadow:var(--puff-in);color:#5b5170;line-height:1.45}
+.quote::before{content:"In their words · ";font-weight:800;color:#b33d6c;font-size:11.5px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.ck{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-radius:14px;background:#faf6fb;font-size:12px;line-height:1.3}
+.ck b{display:block;font-size:12.5px}
+.ck span{color:var(--mut)}
+.ck i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:900;margin-top:1px}
+.ck.yes i{background:var(--lv3);color:var(--lv3i)}.ck.no i{background:#f1ebf4;color:#b0a6c0}.ck.part i{background:var(--lv2);color:var(--lv2i)}
+.dsec{margin-top:12px;padding-top:10px;border-top:2px dotted var(--line)}
+.dsec h4{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.dsec h4 em{font-style:normal;color:var(--ink)}
+.dsec ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.li{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:8px;align-items:flex-start;width:100%;padding:5px 8px;margin:0 -8px;border-radius:12px;font-size:12.5px;line-height:1.3;text-decoration:none}
+.li:hover{background:#f6eff8}
+.li:focus-visible{outline:2px solid var(--acc-line)}
+.li .mk{width:14px;height:14px;font-size:8px;margin-top:1px}
+.li small{display:block;color:var(--mut);font-size:11.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 6px;border-radius:999px;font-size:12px;font-weight:700;background:linear-gradient(165deg,#fff,var(--c,#f3ecf7) 170%);box-shadow:var(--puff-sm)}
+.chip:focus-visible{outline:2px solid var(--acc-line)}
+.dbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sbtn{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 13px;border-radius:999px;font-size:12px;font-weight:800;background:linear-gradient(165deg,#fff,#f3ecf7);box-shadow:var(--puff-sm)}
+.sbtn[aria-expanded="true"]{background:var(--acc-soft);box-shadow:var(--puff-in)}
+.sbtn:focus-visible{outline:2px solid var(--acc-line)}
+.cid{margin:10px 0 0;font-size:11px;color:var(--mut)}
+.warn{margin:0 0 4px;font-size:12.5px;color:#a2551b}
+
+/* comments */
+.cm-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.cm{border-radius:14px;padding:8px 10px;font-size:12.5px;background:#fbf7fb;box-shadow:var(--puff-in)}
+.cm.open{box-shadow:var(--puff-in),0 0 0 2px var(--acc-line)}
+.cm-meta{font-size:11px;color:var(--mut)}
+.cm-st{font-weight:800;color:var(--ink)}
+.cm-text{margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm-reply{margin-top:5px;padding:6px 9px;border-radius:12px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm-off,.cm-none{color:var(--mut);font-size:12.5px}
+.cm-form textarea{width:100%;resize:vertical;min-height:64px;font:inherit;font-size:13px;color:var(--ink);background:#f8f2f8;border:0;border-radius:14px;padding:8px 11px;box-shadow:var(--puff-in);user-select:text;-webkit-user-select:text}
+.cm-row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.cm-send{all:unset;cursor:pointer;padding:6px 15px;border-radius:999px;font-weight:800;font-size:12px;color:#fff;background:linear-gradient(165deg,var(--acc2),var(--acc));box-shadow:inset 0 -3px 6px rgba(60,30,150,.3),0 6px 12px -6px rgba(110,80,230,.7)}
+.cm-msg{font-size:11.5px;color:var(--mut)}
+
+/* links */
+.lk{fill:none;stroke-linecap:round}
+.lk-u{fill:none;stroke:#fff;stroke-linecap:round;opacity:.9}
+.rel{fill:none;stroke-linecap:round;stroke-dasharray:2 9;stroke-width:3.5;opacity:.5;transition:opacity .2s,stroke-width .2s}
+.rel-lab{opacity:0;transition:opacity .2s}
+.rel-g.hot .rel{opacity:1;stroke-width:5;stroke-dasharray:none}
+.rel-g.hot .rel-lab{opacity:1}
+.noconn .rel-g{display:none}
+
+/* toolbar + popovers */
+.tb{position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:30px;background:rgba(255,252,250,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--puff-sm)}
+.brand{font-family:var(--disp);font-size:18px;font-weight:800;padding:0 6px}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:#f3ecf4;box-shadow:var(--puff-in)}
+.seg button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:800;color:var(--mut)}
+.seg button[aria-pressed="true"]{background:linear-gradient(165deg,#fff,#f6efff);color:var(--ink);box-shadow:var(--puff-sm)}
+.seg button:focus-visible{outline:2px solid var(--acc-line)}
+.seg b{font-family:var(--disp);margin-right:4px}
+.tbtn{all:unset;cursor:pointer;padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:800;background:linear-gradient(165deg,#fff,#f5eef7);box-shadow:var(--puff-sm);white-space:nowrap}
+.tbtn[aria-pressed="true"],.tbtn[aria-expanded="true"]{background:var(--acc-soft);box-shadow:var(--puff-in)}
+.tbtn:focus-visible{outline:2px solid var(--acc-line)}
+.search{flex:1;min-width:140px;display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#f6f0f6;box-shadow:var(--puff-in)}
+.search input{all:unset;flex:1;font-size:13.5px;min-width:0}
+.zoom{display:inline-flex;align-items:center;gap:4px}
+.zoom span{font-size:12px;font-weight:800;color:var(--mut);min-width:40px;text-align:center}
+.pop{position:fixed;z-index:31;padding:14px 16px;border-radius:24px;background:rgba(255,253,251,.96);box-shadow:0 24px 50px -18px rgba(90,60,140,.45),var(--puff-sm);max-width:min(420px,calc(100% - 24px))}
+.pop h4{margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.pop .chips+h4{margin-top:12px}
+.fchip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 6px;border-radius:999px;font-size:12px;font-weight:800;background:linear-gradient(165deg,#fff,var(--c,#f5eef7) 160%);box-shadow:var(--puff-sm)}
+.fchip[aria-pressed="true"]{box-shadow:var(--puff-in),0 0 0 2px var(--acc-line)}
+.fchip .mk{width:16px;height:16px;font-size:9px}
+#filters{top:76px;right:12px}
+#cmpop{top:76px;right:12px;width:380px;max-height:70%;overflow:auto}
+.matchbar{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;gap:8px;align-items:center;padding:8px 10px 8px 16px;border-radius:999px;background:rgba(255,253,251,.94);box-shadow:var(--puff-sm);font-size:13px;font-weight:700}
+.legend{position:fixed;z-index:29;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+.legend .pop{position:static;margin-bottom:8px;display:grid;gap:6px;font-size:12.5px}
+.legend .pop div{display:flex;gap:8px;align-items:center}
+.legend .pop span{color:var(--mut)}
+
+.shot{margin-top:10px}
+.shot img{display:block;width:100%;border-radius:20px;box-shadow:var(--puff-sm)}
+.shot figcaption{font-size:11px;color:var(--mut);margin-top:6px}
+/* night: the dark theme restyles every light surface; light themes never match these rules */
+html.dark{color-scheme:dark;
+  --puff:inset 0 -9px 18px rgba(0,0,0,.28),inset 0 6px 12px rgba(255,255,255,.06),0 16px 32px -14px rgba(0,0,0,.65),0 3px 7px -3px rgba(0,0,0,.4);
+  --puff-sm:inset 0 -4px 9px rgba(0,0,0,.28),inset 0 3px 6px rgba(255,255,255,.06),0 8px 16px -8px rgba(0,0,0,.6);
+  --puff-in:inset 0 4px 10px rgba(0,0,0,.45),inset 0 -2px 5px rgba(255,255,255,.05);--line:#3a3456}
+html.dark #stage{background:radial-gradient(circle,rgba(190,170,255,.10) 1.2px,transparent 1.6px) 0 0/26px 26px,radial-gradient(40% 30% at 8% 10%,var(--g1),transparent 70%),radial-gradient(38% 30% at 92% 12%,var(--g2),transparent 70%),radial-gradient(45% 35% at 80% 80%,var(--g3),transparent 70%),radial-gradient(40% 30% at 12% 85%,var(--g4),transparent 70%),var(--bg)}
+html.dark .tb{background:rgba(38,33,60,.86)}
+html.dark .pop,html.dark .matchbar{background:rgba(36,31,57,.97)}
+html.dark .root .nb{background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.28) 0 10%,var(--r1) 38%,var(--r2) 72%,var(--r3) 100%);box-shadow:inset -14px -18px 30px rgba(0,0,0,.35),inset 10px 10px 22px rgba(255,255,255,.12),0 30px 50px -22px rgba(0,0,0,.8)}
+html.dark .area .nb,html.dark .journey .nb,html.dark .hood .nb{background:linear-gradient(160deg,#352f55 0%,var(--soft) 55%,var(--c) 160%)}
+html.dark .group .nb,html.dark .step .nb,html.dark .persona .nb{background:linear-gradient(165deg,#322c50 0%,var(--soft) 70%,var(--c) 170%)}
+html.dark .cap .nb{background:linear-gradient(165deg,#302a4c 0%,#2a2543 60%,var(--soft) 190%)}
+html.dark .detail{background:linear-gradient(170deg,#2d2847 0%,#262140 100%)}
+html.dark .knob{background:radial-gradient(circle at 35% 28%,#4a4270 0 30%,var(--c) 100%)}
+html.dark .num{background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.22) 0 18%,var(--c) 80%)}
+html.dark .chip,html.dark .sbtn,html.dark .tbtn,html.dark .fchip{background:linear-gradient(165deg,#3b3459,#2f2949)}
+html.dark .chip{background:linear-gradient(165deg,#3b3459,var(--c,#2f2949) 170%)}
+html.dark .seg,html.dark .search,html.dark .sbar,html.dark .cm-form textarea{background:#221e38}
+html.dark .seg button[aria-pressed="true"],html.dark .tbtn[aria-pressed="true"],html.dark .tbtn[aria-expanded="true"],html.dark .sbtn[aria-expanded="true"]{background:#463d70}
+html.dark .ck,html.dark .rd,html.dark .facts div,html.dark .cm,html.dark .whypill{background:#322c4e}
+html.dark .quote{background:linear-gradient(165deg,#43294a,#37253f);color:#e3d9f0}
+html.dark .quote::before{color:#ff9ec4}
+html.dark .mis{background:linear-gradient(165deg,#372f5c,#2d274b)}
+html.dark .prom div{background:linear-gradient(165deg,#322c50,var(--pc) 220%)}
+html.dark .story,html.dark .step p,html.dark .why .vsub{color:#cfc7e2}
+html.dark .li:hover{background:#3a3358}
+html.dark .lad i,html.dark .ck.no i,html.dark .plist.no li::before{background:#3d3660}
+html.dark .mk.lv0,html.dark .mk.lv1{background:#2c2746}
+html.dark .mk.lv2{background:linear-gradient(90deg,var(--lb2) 0 50%,#2c2746 50%)}
+html.dark .badge{background:rgba(255,255,255,.08)}
+html.dark .badge.t{background:var(--lv4)}html.dark .badge.p{background:var(--lv5)}
+html.dark .badge.u{color:#ffb98a}html.dark .badge.d{color:#cbbcff}html.dark .badge.j{color:#9cc8ff}html.dark .badge.w{color:#ffd27a}html.dark .badge.c{color:#ffa8c8}
+html.dark .cm-reply{background:#2a2543}
+html.dark .ghost .gbox{background:rgba(42,37,67,.6)}
+html.dark .lk-u{stroke:#1b1830}
+html.dark .rel-lab rect{fill:#2a2543}html.dark .rel-lab text{fill:var(--ink)}
+html.dark .persona.anti .nb{box-shadow:var(--puff-sm),inset 0 0 0 2px rgba(200,190,230,.25)}
+html.dark .persona.anti .ptag{background:#3a3456;color:#bdb4d6}
+html.dark .facts b,html.dark .dsec h4,html.dark .sec h4{color:var(--mut)}
+@media (max-width:760px){.brand{display:none}.tb{border-radius:24px}#filters,#cmpop{top:auto;bottom:70px;left:12px;right:12px;width:auto;max-width:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style id="theme">/*THEME*/</style>
+
+<div id="stage" aria-label="Mind map. Drag to move, pinch or Ctrl+scroll to zoom."><div id="world"><svg id="links" aria-hidden="true"></svg></div></div>
+
+<div class="tb" role="toolbar" aria-label="Map controls">
+  <span class="brand" id="brand"></span>
+  <div class="seg" role="group" aria-label="Arrange by"><button data-mode="area" aria-pressed="true">By area</button><button data-mode="journey" aria-pressed="false">By journey</button></div>
+  <div class="seg" role="group" aria-label="Open the map to a level" id="lvls"></div>
+  <label class="search"><span aria-hidden="true">🔍</span><span class="sr">Search the map</span><input id="q" type="search" placeholder="Search"></label>
+  <button class="tbtn" data-act="filters" aria-expanded="false">Filter</button>
+  <button class="tbtn" data-act="conn" aria-pressed="true" title="Connections between areas">Links</button>
+  <span class="zoom"><button class="tbtn" data-act="zout" aria-label="Zoom out">−</button><span id="zl">100%</span><button class="tbtn" data-act="zin" aria-label="Zoom in">+</button><button class="tbtn" data-act="fit">Fit</button></span>
+  <button class="tbtn" id="setup-btn" data-act="setup" aria-expanded="false" hidden></button>
+  <button class="tbtn" id="cm-btn" data-act="comments" hidden>💬</button>
+</div>
+<div class="pop" id="filters" hidden></div>
+<div class="pop" id="cmpop" hidden></div>
+<div class="pop" id="setup" hidden></div>
+<div class="matchbar" id="matchbar" hidden></div>
+<div class="legend"><div class="pop" id="legend" hidden></div><button class="tbtn" data-act="legend" aria-expanded="false">Legend</button></div>
+
+<script>
+const DATA=/*DATA*/;
+const NAME=DATA.product.name,OPT=DATA.options,TH=DATA.theme;
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hexv=h=>{const n=parseInt(h.slice(1),16);return [n>>16,n>>8&255,n&255]};
+const mix=(a,b,t)=>"#"+hexv(a).map((v,i)=>Math.round(v+(hexv(b)[i]-v)*t).toString(16).padStart(2,"0")).join("");
+const LV=DATA.ladder;
+const RL={built:"Built",planned:"Planned",partial:"Partial",idea:"Idea",question:"Question",parked:"Parked",dropped:"Dropped"};
+const RLV={built:3,planned:1,partial:2,idea:0,question:0,parked:0,dropped:0};
+const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---------- model ----------
+const MX=TH.mix,INK=TH.ink,BASE=TH.base||"#ffffff",DARK=TH.mode==="dark";
+if(DARK)document.documentElement.classList.add("dark");
+// Tints mix toward the theme's base: white for light themes, the card colour for dark ones.
+const AREAS=DATA.areas.map((A,ai)=>({...A,ai,soft:mix(A.color,BASE,MX.soft),c:mix(A.color,BASE,MX.tint),ci:mix(A.color,INK,MX.ink),ln:mix(A.color,BASE,MX.line)}));
+const ALL=[],BYID=new Map();
+// Groups nest as deep as the product needs; G.list holds every capability under a group, its subgroups' included.
+function flatGroup(A,G,key,trail){G.key=key;G.list=[];
+ (G.groups||[]).forEach((S,si)=>{flatGroup(A,S,`${key}/g${si}`,[...trail,S.name]);G.list.push(...S.list)});
+ G.items.forEach(it=>{const o={...it,ai:A.ai,pk:key,gname:trail.join(" › "),on:[]};ALL.push(o);G.list.push(o);BYID.set(o.id,o)})}
+AREAS.forEach(A=>A.groups.forEach((G,gi)=>flatGroup(A,G,`a${A.ai}/g${gi}`,[G.name])));
+DATA.journeys.forEach((J,ji)=>J.steps.forEach((S,si)=>S.caps.forEach(id=>{const o=BYID.get(id);if(o&&!o.on.some(([a,b])=>a===ji&&b===si))o.on.push([ji,si])})));
+const JC=TH.journeyColors;
+const JOURN=DATA.journeys.map((J,ji)=>{const c=JC[ji%JC.length];return {...J,ji,c:DARK?mix(c,BASE,.5):mix(c,INK,.04),soft:mix(c,BASE,DARK?.72:.55),ci:mix(c,INK,.66),ln:DARK?mix(c,BASE,.15):mix(c,INK,.1)}});
+const REV=DATA.reviews;
+const PERS=(DATA.personas||[]).map(pe=>{const b=pe.look.bg;return {...pe,c:DARK?mix(b,BASE,.45):mix(b,INK,.05),soft:mix(b,BASE,DARK?.7:.5),ci:mix(b,INK,.66),ln:DARK?mix(b,BASE,.2):mix(b,INK,.18)}});
+const PBYID=new Map(PERS.map(p=>[p.id,p]));
+// What a character uses: the capabilities their jobs name, plus any their persona reviews name.
+const triedBy=pe=>{const ids=new Set((pe.jobs||[]).flatMap(j=>j.caps));return ALL.filter(o=>ids.has(o.id)||o.reviews.some(i=>pe.reviews.includes(i)))};
+const TRIED=new Map(PERS.map(pe=>[pe.id,new Set(triedBy(pe).map(o=>o.id))]));
+const counts=list=>{const c=[0,0,0,0,0,0];list.forEach(o=>c[o.lvl]++);return c};
+
+// ---------- state ----------
+let MODE="area";const OPEN=new Set();const UI={cm:new Set(),mock:new Set(),more:new Set()};
+const F={lv:new Set(),ang:null,q:"",pe:null};let conn=OPT.connections!==false,hot=-1;
+const ANGLES=[["tested","🧪 Tested"],["reviewed","👀 Reviewed"],["designed","🎨 Designed"],["offj","🧭 Not on a journey"],["untested","Built, never tested"],["noticket","⚠ No ticket"]];
+const angOk={tested:o=>o.tested>0,reviewed:o=>o.reviews.length>0,designed:o=>o.designs.length>0,offj:o=>!o.on.length,untested:o=>o.lvl===3,noticket:o=>!o.refs.length};
+const filtering=()=>F.lv.size>0||!!F.ang||!!F.q||!!F.pe;
+function match(o){
+ if(F.lv.size&&!F.lv.has(o.lvl))return false;
+ if(F.ang&&!angOk[F.ang](o))return false;
+ if(F.pe&&!TRIED.get(F.pe).has(o.id))return false;
+ if(F.q){const q=F.q.toLowerCase();if(![o.t,o.d,o.story,o.id,...o.refs.map(r=>r.t)].join(" ").toLowerCase().includes(q))return false}
+ return true}
+
+// ---------- the tree: specs, built fresh on every render ----------
+const capSpec=(o,pk)=>{const k=pk+"/c:"+o.id;return {k,kind:"cap",o,A:AREAS[o.ai],kids:()=>[{k:k+"/d",kind:"detail",o,A:AREAS[o.ai]}]}};
+const groupSpec=(A,G)=>({k:G.key,kind:"group",A,G,kids:()=>[...(G.groups||[]).map(S=>groupSpec(A,S)),...G.items.map(it=>capSpec(BYID.get(it.id),G.key))]});
+const areaSpec=A=>({k:"a"+A.ai,kind:"area",A,kids:()=>A.groups.map(G=>groupSpec(A,G))});
+const journeySpec=J=>({k:"j"+J.ji,kind:"journey",J,kids:()=>J.steps.map((S,si)=>({k:`j${J.ji}/s${si}`,kind:"step",J,S,si,kids:S.caps.length?()=>S.caps.map(id=>BYID.get(id)).filter(Boolean).map(o=>capSpec(o,`j${J.ji}/s${si}`)):null}))});
+const newIssue=t=>t&&DATA.product.repo?`https://github.com/${DATA.product.repo}/issues/new?template=${t}`:null;
+const GHOSTS={
+ personas:{title:"No personas yet",text:"Add the people this is for, with full profiles a UI reviewer can play, and one you're not for.",tpl:"mindmap-3-persona.yml",field:"personas"},
+ why:{title:"No product brief yet",text:"Add what it is, the vision, the mission and the promises. They show here as the why card.",tpl:"mindmap-1-product.yml",field:"why"},
+ journeys:{title:"No journeys yet",text:"Add the everyday paths through the product, each step naming the capabilities it uses.",tpl:"mindmap-4-journey.yml",field:"journeys"}};
+const rootSpec=()=>({k:"root",kind:"root",kids:()=>MODE==="journey"&&!JOURN.length?[{k:"ghost:journeys",kind:"ghost",G:GHOSTS.journeys}]:MODE==="area"?[...AREAS.map(areaSpec),...(DATA.rest.length?[{k:"hood",kind:"hood",kids:()=>[{k:"hood/d",kind:"hoodlist"}]}]:[])]:JOURN.map(journeySpec)});
+function visible(){const out=[];(function walk(s,d,parent){s.d=d;s.parent=parent;s.open=s.k==="root"||OPEN.has(s.k);s.vis=[];out.push(s);
+  if(s.kids&&s.open)for(const c of s.kids()){s.vis.push(c);walk(c,d+1,s)}})(rootSpec(),0,null);
+ if(OPEN.has("why"))out.push(DATA.why?{k:"why",kind:"why",d:1,parent:out[0],vis:[],open:true}:{k:"why",kind:"ghost",G:GHOSTS.why,d:1,parent:out[0],vis:[],open:true});
+ if(!PERS.length)out.push({k:"ghost:personas",kind:"ghost",G:GHOSTS.personas,d:1,parent:out[0],vis:[],open:true});
+ for(const P of PERS){const k="p:"+P.id,ps={k,kind:"persona",P,d:1,parent:out[0],vis:[],open:OPEN.has(k)};out.push(ps);
+  if(ps.open)out.push({k:k+"/card",kind:"pcard",P,d:2,parent:ps,vis:[],open:true})}
+ return out}
+const capsUnder=s=>s.kind==="cap"?[s.o]:s.kind==="area"?s.A.groups.flatMap(G=>G.list):s.kind==="group"?s.G.list:s.kind==="journey"?[...new Set(s.J.steps.flatMap(S=>S.caps))].map(id=>BYID.get(id)).filter(Boolean):s.kind==="step"?s.S.caps.map(id=>BYID.get(id)).filter(Boolean):[];
+
+// ---------- node content ----------
+const mk=l=>`<span class="mk lv${l}" aria-hidden="true"></span>`;
+const lad=l=>`<span class="lad" role="img" aria-label="${LV[l][0]}">${LV.map((_,i)=>`<i class="l${i}${i<=l?" on":""}"></i>`).join("")}</span>`;
+function sbar(list){const n=list.length||1,c=counts(list);return `<div class="sbar" role="img" aria-label="${c.map((v,i)=>v?`${v} ${LV[i][0].toLowerCase()}`:"").filter(Boolean).join(", ")}">${[5,4,3,2,1,0].map(i=>c[i]?`<span class="l${i}" style="width:${c[i]/n*100}%"></span>`:"").join("")}</div>`}
+const kidCount=s=>s.kind==="area"?s.A.groups.length:s.kind==="group"?s.G.list.length:s.kind==="journey"?s.J.steps.length:s.kind==="step"?s.S.caps.length:s.kind==="hood"?DATA.rest.length:"";
+const knob=s=>s.kids?`<span class="knob" aria-hidden="true">${s.open?"−":(s.kind==="cap"?"+":"+"+kidCount(s))}</span>`:"";
+const mcount=s=>{if(!filtering())return "";const n=capsUnder(s).filter(match).length;return n?`<span class="mcount">${n} match</span>`:""};
+function badges(o){const b=[];
+ if(o.tested)b.push(`<span class="badge t" title="Tickets that passed the Test stage">🧪 ${o.tested}</span>`);
+ const ux=o.reviews.filter(i=>REV[i].kind==="ux").length,pe=o.reviews.length-ux;
+ if(ux)b.push(`<span class="badge u" title="UX reviews">👀 ${ux}</span>`);
+ if(pe)b.push(`<span class="badge p" title="Persona try-outs">🎭 ${pe}</span>`);
+ if(o.designs.length)b.push(`<span class="badge d" title="Has a design">🎨</span>`);
+ if(o.on.length)b.push(`<span class="badge j" title="Journey steps">🧭 ${o.on.length}</span>`);
+ if(!o.refs.length)b.push(`<span class="badge w">⚠ no ticket</span>`);
+ const n=openFor(o.id);if(n)b.push(`<span class="badge c">💬 ${n}</span>`);
+ return b.join("")}
+function content(s){const tog=(inner,label)=>`<button class="nb" data-tog="${esc(s.k)}" aria-expanded="${s.open}" aria-label="${esc(label)}">${inner}${knob(s)}</button>`;
+ switch(s.kind){
+ case "root":{const c=counts(ALL),w=OPEN.has("why");return `<button class="nb" data-tog="why" aria-expanded="${w}" aria-label="${esc(NAME)}: ${w?"hide":"show"} why ${esc(NAME)}"><div><h1>${esc(NAME)}</h1><small>${ALL.length} capabilities · ${MODE==="area"?AREAS.length+" areas":JOURN.length+" journeys"}</small><div class="beads">${c.map((v,i)=>`<span style="--c:var(--lv${i});--ci:var(--lv${i}i)" title="${LV[i][0]}">${v}</span>`).join("")}</div><span class="whypill">${DATA.why?(w?"Hide the why":"✨ Why "+esc(NAME)):(w?"Hide":"＋ Add the why")}</span></div></button>`}
+ case "area":{const A=s.A,list=capsUnder(s),c=counts(list);return tog(`<span class="num">${A.ai+1}</span><h2>${esc(A.name)}${mcount(s)}</h2><p>${esc(A.q)}</p><span class="meta">${sbar(list)}<small>${c[3]+c[4]+c[5]} built · ${c[2]} partly · ${c[1]} planned · ${c[0]} ideas · 🧪 ${list.filter(o=>o.tested).length} · 👀 ${list.filter(o=>o.reviews.length).length}</small></span>`,`${A.name}, ${list.length} capabilities`)}
+ case "group":{const G=s.G;return tog(`<h3>${esc(G.name)}${mcount(s)}</h3>${sbar(G.list)}<small>${G.list.filter(o=>o.lvl>=3).length} of ${G.list.length} built</small>`,G.name)}
+ case "journey":{const J=s.J,list=capsUnder(s);return tog(`<span class="num">${J.ji+1}</span><h2>${esc(J.title)}${mcount(s)}</h2><p>${esc(J.summary)}</p><span class="meta">${list.length?sbar(list):""}<small>${J.steps.length} steps · ${list.length} capabilities</small></span>`,J.title)}
+ case "step":{const S=s.S,inner=`<span class="num">${s.si+1}</span><h3>${esc(S.title)}${mcount(s)}</h3><p>${esc(S.story)}</p>`;return s.kids?tog(inner,S.title):`<div class="nb" style="cursor:default">${inner}</div>`}
+ case "hood":return tog(`<span class="num">⚙</span><h2>${esc(OPT.hoodLabel)}</h2><p>${DATA.rest.length} ${DATA.rest.length===1?"item":"items"} that aren't user-facing: infrastructure, testing, release.</p>`,OPT.hoodLabel);
+ case "hoodlist":return `<ul style="list-style:none;margin:0;padding:0;display:grid;gap:2px">${DATA.rest.map(refLi).join("")}</ul>`;
+ case "cap":{const o=s.o;return tog(`${mk(o.lvl)}<span class="t${o.lvl===0?" idea":""}">${esc(o.t)}</span><span class="bs">${lad(o.lvl)}${badges(o)}</span>`,`${o.t}, ${LV[o.lvl][0]}`)}
+ case "detail":return detailHTML(s);
+ case "persona":return personaHTML(s);
+ case "pcard":return pcardHTML(s.P);
+ case "why":return whyHTML(DATA.why);
+ case "ghost":{const G=s.G,u=newIssue(G.tpl);return `<div class="gbox"><b>${esc(G.title)}</b><p>${esc(G.text)}</p>${u?`<a class="sbtn" href="${esc(u)}" target="_blank" rel="noopener">＋ Create it</a>`:`<small>Add "${esc(G.field)}" to the map JSON, then rebuild.</small>`}</div>`}}
+ return ""}
+// A soft cartoon portrait drawn from the persona photo notes (docs/research/target-persona-photos/CREDITS.md), not the photos.
+function avatar(pe,size){const L=pe.look,sk=L.skin,dk=mix(sk,"#000000",.1),hr=L.hair;
+ const back={bob:"M33 56 C30 30 44 22 60 22 C76 22 90 30 87 56 L88 78 C80 82 74 80 72 76 L48 76 C46 80 40 82 32 78 Z",long:"M32 54 C30 28 44 20 60 20 C76 20 90 28 88 54 L92 106 C84 110 78 106 76 98 L44 98 C42 106 36 110 28 106 Z",wavy:"M32 56 C28 30 44 20 60 20 C78 20 92 30 88 58 C92 66 88 76 84 80 C80 86 72 82 72 78 L48 78 C48 82 40 86 36 80 C30 76 28 66 32 56 Z"}[L.style]||"";
+ const front={bob:"M36 47 C38 30 50 25 62 26 C75 27 85 34 84 47 C76 40 66 38 56 40 C48 41 41 44 36 47 Z",long:"M36 49 C36 30 50 23 62 24 C76 25 86 36 84 51 C78 38 66 33 54 35 C46 37 40 42 36 49 Z",wavy:"M36 48 C38 30 52 23 62 25 C74 26 86 35 84 48 C78 40 70 36 60 37 C50 38 42 42 36 48 Z",receding:"M36 52 C34 40 39 33 46 31 L45 45 Z M84 52 C86 40 81 33 74 31 L75 45 Z M50 29 C56 26 64 26 70 29 C64 30.5 56 30.5 50 29 Z",short:"M36 50 C34 32 47 23 61 23 C75 23 86 32 84 50 C80 41 72 36 62 36 C51 36 41 41 36 50 Z"}[L.style]||"";
+ const stripes=L.top==="stripes"?[93,100,107,114].map(y=>{const w=y<=93?27:y<=100?34:39;return `<path d="M${60-w} ${y}H${60+w}" stroke="${L.topB}" stroke-width="3.2" stroke-linecap="round"/>`}).join(""):"";
+ const beard=L.beard?`<path d="M38 54 C38 74 48 83 60 83 C72 83 82 74 82 54 C79 64 72 69 60 69 C48 69 41 64 38 54 Z" fill="${hr}" opacity="${L.beard==="short"?.75:.95}"/><path d="M51 63 C55 60 65 60 69 63 C65 64.5 55 64.5 51 63 Z" fill="${hr}"/>`:"";
+ const fr=L.freckles?[[47,58],[50,60.5],[45,61],[73,58],[70,60.5],[75,61]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1" fill="#c47a4f" opacity=".8"/>`).join(""):"";
+ const gl=L.glasses?`<g fill="rgba(255,255,255,.18)" stroke="${L.glasses}" stroke-width="2.4"><rect x="42.5" y="47" width="14" height="11" rx="3.5"/><rect x="63.5" y="47" width="14" height="11" rx="3.5"/><path d="M56.5 51.5H63.5" fill="none"/></g>`:"";
+ const mouth=pe.anti?`<path d="M54 64.5 Q60 65.5 66 64.5" fill="none" stroke="#5a3a33" stroke-width="2" stroke-linecap="round"/>`:`<path d="M53 63 Q60 68.5 67 63" fill="none" stroke="#5a3a33" stroke-width="2.2" stroke-linecap="round"/>`;
+ return `<span class="av" style="width:${size}px;height:${size}px;--pbg:${L.bg}" role="img" aria-label="${esc(pe.name)}"><svg viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true">
+  ${back?`<path d="${back}" fill="${hr}"/>`:""}<path d="M18 122 C20 92 38 84 60 84 C82 84 100 92 102 122 Z" fill="${L.topA}"/>${stripes}
+  <path d="M52 70 h16 v12 c0 5 -16 5 -16 0z" fill="${dk}"/><circle cx="37" cy="54" r="4.5" fill="${sk}"/><circle cx="83" cy="54" r="4.5" fill="${sk}"/>
+  <ellipse cx="60" cy="52" rx="23" ry="25" fill="${sk}"/><ellipse cx="53" cy="42" rx="9" ry="5.5" fill="#fff" opacity=".35"/>${beard}
+  ${front?`<path d="${front}" fill="${hr}"/>`:""}<circle cx="51" cy="53" r="2.5" fill="#2a2233"/><circle cx="69" cy="53" r="2.5" fill="#2a2233"/><circle cx="51.8" cy="52.2" r=".8" fill="#fff"/><circle cx="69.8" cy="52.2" r=".8" fill="#fff"/>
+  ${fr}<circle cx="45" cy="61" r="3.6" fill="#ff8fa3" opacity=".3"/><circle cx="75" cy="61" r="3.6" fill="#ff8fa3" opacity=".3"/>${L.beard?"":mouth}${gl}</svg></span>`}
+const PROMC=TH.promiseColors;
+function whyHTML(W){const H=OPT.whyHeadings;return `<p class="wh">Why ${esc(NAME)}</p><p class="lead">${esc(W.description)}</p>
+  ${W.vision.length?`<div class="dsec"><h4>${esc(H.vision)}</h4><p class="vis">${esc(W.vision[0])}</p><p class="vsub">${W.vision.slice(1).map(esc).join(" ")}</p></div>`:""}
+  <div class="dsec"><h4>${esc(H.mission)}</h4><p class="mis">${esc(W.mission)}</p></div>
+  <div class="dsec"><h4>${esc(H.promises)}</h4><div class="prom">${W.promises.map((p,i)=>`<div style="--pc:${PROMC[i%PROMC.length]}"><b>${esc(p.title)}</b>${esc(p.text)}</div>`).join("")}</div></div>
+  <div class="dsec"><h4>${esc(H.never)}</h4><p class="never">${esc(W.never)}</p></div>
+  ${W.honest||PERS.length?`<p class="honest">${esc(W.honest||"")}${PERS.length?" The people it's for are just above.":""}</p>`:""}`}
+const plist=(h,a,cls="")=>a&&a.length?`<div class="dsec"><h4>${h}</h4><ul class="plist ${cls}">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:"";
+function profileFacts(P){const pr=P.profile||{},t=P.tech||{};
+ const f=[["Age",pr.age],["Lives",pr.location],["Work",pr.occupation],["Home",pr.household],["Main device",[t.primaryDevice,t.viewport].filter(Boolean).join(" · ")],["Tech comfort",t.comfort],["Patience",P.patience],["Based on",P.confidence==="assumed"?"assumptions, to test":P.confidence==="research"?"research":""]].filter(([,v])=>v!==undefined&&v!=="");
+ return f.length?`<div class="facts">${f.map(([k,v])=>`<div><b>${k}</b>${esc(v)}</div>`).join("")}</div>`:""}
+function profileSections(P){const t=P.tech||{};
+ return plist("Their goals",P.goals)+plist("Fears and objections",P.fears,"no")+plist("When and where they use it",P.context)
+  +plist("Devices",t.devices)+plist("Apps they live in",t.apps)+plist("Apps they gave up on",t.graveyard,"no")
+  +plist("Accessibility",P.accessibility)+plist("Habits",P.habits)+plist("What drives them",P.motivations)
+  +((P.personality||[]).length?`<div class="dsec"><h4>Personality</h4><div class="scales">${P.personality.map(x=>`<div><span>${esc(x.scale)}:</span> <b>${esc(x.value)}</b></div>`).join("")}</div></div>`:"")
+  +(P.goodDay?`<div class="dsec"><h4>A good day</h4><p style="margin:0;line-height:1.5">${esc(P.goodDay)}</p></div>`:"")
+  +plist("UI review lens",P.uiLens,"lens")}
+function personaHTML(s){const P=s.P;return `<button class="nb" data-tog="${esc(s.k)}" aria-expanded="${s.open}" aria-label="${esc(P.name)}, ${esc(P.archetype)}">${avatar(P,92)}<h3>${esc(P.name)}</h3><small>${esc(P.archetype)}</small><span class="ptag">${esc(P.tag)}</span></button>`}
+function pcardHTML(P){const tried=triedBy(P),lens=F.pe===P.id;
+ return `<div class="phead">${avatar(P,76)}<div><h2>${esc(P.name)}</h2><small>${esc(P.archetype)} · ${esc(P.tag)}</small></div></div>
+  <p class="role">${esc(P.role)}</p><p class="quote">${esc(P.quote)}</p>
+  ${profileFacts(P)}
+  <div class="dsec"><h4>What ${esc(NAME)} is to them</h4><p style="margin:0;line-height:1.5">${esc(P.isFor)}</p></div>
+  <div class="dsec"><h4>${P.anti?"What they want, and we won't build":"What they need"}</h4><ul class="plist${P.anti?" no":""}">${P.needs.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>
+  <div class="dsec"><h4>What gets in the way</h4><ul class="plist no">${P.frustrations.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>
+  ${profileSections(P)}
+  ${P.reviews.length?`<div class="dsec"><h4>Their persona reviews <em>${P.reviews.length}</em></h4><ul>${P.reviews.map(i=>{const r=REV[i];return `<li>${linkOpen(r.url)}<span>🎭</span><span>${esc(r.title.replace(/^[^,]+,\s*/,""))}<small>${esc(r.date)}</small></span>${linkClose(r.url)}</li>`}).join("")}</ul></div>`:`<div class="dsec"><h4>Tried it</h4><p style="margin:0;color:var(--mut)">${esc(P.triedNote||"No persona review yet.")}</p></div>`}
+  ${(P.jobs||[]).length?`<div class="dsec"><h4>What they ${P.anti?"try":"do"} with ${esc(NAME)}</h4><div style="display:grid;gap:8px">${P.jobs.map(j=>`<div><b style="font-size:13px">${esc(j.job)}</b><div class="chips" style="margin-top:4px">${j.caps.map(id=>BYID.get(id)).filter(Boolean).map(o=>`<button class="chip" data-goto="${o.pk}/c:${esc(o.id)}" style="--c:${AREAS[o.ai].c}">${mk(o.lvl)}${esc(o.t)}</button>`).join("")}</div></div>`).join("")}</div>
+   <div class="dbtns"><button class="sbtn" data-lens="${esc(P.id)}" aria-pressed="${lens}">${lens?"Show everything again":`✨ Light up the ${tried.length} capabilities they ${P.anti?"try":"use"}`}</button></div></div>`:""}
+  ${P.source?`<p class="cid">From ${P.sourceUrl?`<a href="${esc(P.sourceUrl)}" target="_blank" rel="noopener">${esc(P.source)}</a>`:esc(P.source)}. A research persona, not a real person.</p>`:""}`}
+function checks(o){const feat=o.refs.filter(r=>!/^(Bug|Polish)\b/.test(r.t)),built=feat.filter(r=>r.s==="built").length;
+ const ux=o.reviews.filter(i=>REV[i].kind==="ux"),pe=o.reviews.filter(i=>REV[i].kind==="persona");
+ const row=(st,t,d)=>`<div class="ck ${st}"><i>${st==="yes"?"✓":st==="part"?"½":"·"}</i><span><b>${t}</b>${d}</span></div>`;
+ return [row(feat.length?(built===feat.length?"yes":built?"part":"no"):"no","Built",feat.length?`${built} of ${feat.length} tickets`:"no tickets yet"),
+  row(o.tested?"yes":"no","Tested",o.tested?`${o.tested} ticket${o.tested>1?"s":""} tested`:"not tested yet"),
+  row(ux.length?"yes":"no","UX review",ux.length?`${ux.length}, latest ${REV[ux[ux.length-1]].date}`:"none names it"),
+  row(pe.length?"yes":"no","Persona try-out",pe.length?`${pe.length}, latest ${REV[pe[pe.length-1]].date}`:"no persona tried it"),
+  row(o.designs.length?"yes":o.lvl>=3?"part":"no","Design",o.designs.length?`${o.designs.length} design file${o.designs.length>1?"s":""}`:o.lvl>=3?"built without a design file":"no design yet"),
+  row(o.on.length?"yes":"no","On a journey",o.on.length?`${o.on.length} step${o.on.length>1?"s":""}`:"on no journey yet")].join("")}
+const okUrl=u=>typeof u==="string"&&/^(https?:\/\/|mailto:)/i.test(u);
+const linkOpen=(url,cls="li")=>okUrl(url)?`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">`:`<span class="${cls}">`;
+const linkClose=url=>okUrl(url)?"</a>":"</span>";
+function refLi(r){
+ return `<li>${linkOpen(r.url)}${mk(RLV[r.s]??0)}<span>${esc(r.t)}<small>${RL[r.s]||esc(r.s)}${r.x?" · tested ✓":""}${r.r?" · "+esc(r.r):""}</small></span>${linkClose(r.url)}</li>`}
+const XS=[["acceptance","Done when"],["edgeCases","Edge cases"],["metrics","How we'll know it works"],["platforms","Platforms"],["risks","Risks"],["questions","Open questions"],["notes","Notes"]];
+function extrasHTML(o){return XS.filter(([k])=>o[k]&&o[k].length).map(([k,h])=>`<div class="dsec"><h4>${h}</h4>${Array.isArray(o[k])?`<ul class="plist">${o[k].map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p style="margin:0;line-height:1.5">${esc(o[k])}</p>`}</div>`).join("")
+ +((o.dependsOn||[]).length?`<div class="dsec"><h4>Depends on</h4><div class="chips">${o.dependsOn.map(id=>BYID.get(id)).filter(Boolean).map(q=>`<button class="chip" data-goto="${q.pk}/c:${esc(q.id)}" style="--c:${AREAS[q.ai].c}">${mk(q.lvl)}${esc(q.t)}</button>`).join("")}</div></div>`:"")
+ +(o.owner?`<p class="cid">Owner: ${esc(o.owner)}</p>`:"")}
+function detailHTML(s){const o=s.o,k=s.k,A=s.A,more=UI.more.has(k),cm=UI.cm.has(k),mock=UI.mock.has(k),ncm=(byCap.get(o.id)||[]).length;
+ const refs=more?o.refs:o.refs.slice(0,5);
+ return `<div class="top"><span class="lvpill" style="--c:var(--lv${o.lvl});--ci:var(--lv${o.lvl}i)">${mk(o.lvl)}${LV[o.lvl][0]} · ${LV[o.lvl][1]}</span>${lad(o.lvl)}</div>
+  <p class="desc">${esc(o.d)}</p>${o.story?`<p class="quote">${esc(o.story)}</p>`:""}
+  <div class="checks">${checks(o)}</div>
+  ${extrasHTML(o)}
+  ${(()=>{const by=PERS.filter(P=>TRIED.get(P.id).has(o.id));return by.length?`<div class="dsec"><h4>Used by</h4><div class="tried">${by.map(P=>`<button class="chip" data-persona="${esc(P.id)}" style="--c:${P.c}">${avatar(P,22)}${esc(P.name)}</button>`).join("")}</div></div>`:""})()}
+  ${o.on.length?`<div class="dsec"><h4>On journeys</h4><div class="chips">${o.on.map(([j,si])=>`<button class="chip" data-goto="j${j}/s${si}/c:${esc(o.id)}" style="--c:${JOURN[j].c}">${j+1}.${si+1} ${esc(DATA.journeys[j].steps[si].title)}</button>`).join("")}</div></div>`:""}
+  ${MODE==="journey"?`<div class="dsec"><h4>In the map</h4><div class="chips"><button class="chip" data-goto="${o.pk}/c:${esc(o.id)}" style="--c:${A.c}">${esc(A.name)} › ${esc(o.gname)}</button></div></div>`:""}
+  ${o.reviews.length?`<div class="dsec"><h4>Reviews <em>${o.reviews.length}</em></h4><ul>${o.reviews.map(i=>{const r=REV[i];return `<li>${linkOpen(r.url)}<span>${r.kind==="ux"?"👀":"🎭"}</span><span>${esc(r.title)}<small>${r.kind==="ux"?"UX review":"Persona"} · ${esc(r.date)}</small></span>${linkClose(r.url)}</li>`}).join("")}</ul></div>`:""}
+  <div class="dsec"><h4>Tickets <em>${o.refs.length}</em></h4>${o.refs.length?`<ul>${refs.map(refLi).join("")}</ul>${o.refs.length>5?`<button class="sbtn" data-ui="more" data-k="${esc(k)}" aria-expanded="${more}" style="margin-top:6px">${more?"Fewer":`${o.refs.length-5} more`}</button>`:""}`:`<p class="warn">No ticket yet. Capture one so this is tracked.</p>`}</div>
+  <div class="dbtns">${o.image?`<button class="sbtn" data-ui="mock" data-k="${esc(k)}" aria-expanded="${mock}">📱 How it looks</button>`:""}${o.designs.map(([l,f])=>`<a class="sbtn" href="${esc(f)}" target="_blank" rel="noopener">🎨 ${esc(l)}</a>`).join("")}<button class="sbtn" data-ui="cm" data-k="${esc(k)}" aria-expanded="${cm}">💬 Comments${ncm?" · "+ncm:""}</button></div>
+  ${mock?`<figure class="shot"><img src="${esc(o.image)}" alt="${esc(o.t)}" loading="lazy">${o.imageCaption?`<figcaption>${esc(o.imageCaption)}</figcaption>`:""}</figure>`:""}
+  ${cm?`<div class="dsec"><ul class="cm-list">${(byCap.get(o.id)||[]).map(c=>cmItem(c,false)).join("")}</ul>${composer(o.id,o.t,k)}</div>`:""}
+  <p class="cid">id <code>${esc(o.id)}</code></p>`}
+
+// ---------- layout ----------
+const WID={ghost:320,why:540,persona:170,pcard:540,root:210,area:300,hood:300,group:270,journey:320,step:360,cap:340,detail:500,hoodlist:520};
+const COLS={area:[210,300,270,340,500],journey:[210,320,360,340,500]};
+const R0=105,INNER=270,GAPX=120,GAPY=[0,46,22,12,14];
+function colX(nodes){const mw=[];for(const n of nodes){if(n.d<1||n.kind==="persona"||n.kind==="pcard"||n.kind==="why")continue;mw[n.d]=Math.max(mw[n.d]||0,WID[n.kind])}
+ const x=[0,R0+INNER];for(let d=2;d<=mw.length;d++)x[d]=x[d-1]+(mw[d-1]||300)+GAPX;return x}
+// Clockwise, like a paper mind map: the first branches run down the right side, the rest come back up the left.
+// The split balances the capabilities on each side and stays put while branches open and close.
+function sides(list){const w=list.map(c=>capsUnder(c).length||1),all=w.reduce((a,b)=>a+b,0);let n=1,best=1e9;
+ for(let i=1;i<list.length;i++){const r=w.slice(0,i).reduce((a,b)=>a+b,0),d=Math.abs(all-2*r);if(d<best){best=d;n=i}}
+ return [list.slice(0,n),list.slice(n).reverse()]}
+function layout(nodes){const X=colX(nodes),root=nodes[0];
+ const sub=s=>{if(!s.vis.length)return s.sh=s.h;const g=GAPY[s.d+1]??14;s.kt=s.vis.reduce((a,c)=>a+sub(c),0)+g*(s.vis.length-1);return s.sh=Math.max(s.h,s.kt)};
+ // A parent sits mid-way along its children, but on a very tall branch it stays near the top, so the branch reads from where it starts.
+ const place=(s,top,side)=>{s.side=side;s.x=side>0?X[s.d]:-X[s.d]-s.w;const cy=s.sh>1400?top+Math.max(s.h/2,Math.min(s.sh/2,170+s.h/2)):top+s.sh/2;s.y=cy-s.h/2;
+  if(s.vis.length){let t=top+(s.sh-s.kt)/2;const g=GAPY[s.d+1]??14;for(const c of s.vis){place(c,t,side);t+=c.sh+g}}};
+ root.side=0;root.x=-root.w/2;root.y=-root.h/2;
+ const [right,left]=sides(root.vis);
+ for(const [list,side] of [[right,1],[left,-1]]){list.forEach(sub);const H=list.reduce((a,c)=>a+c.sh,0)+GAPY[1]*Math.max(0,list.length-1);let y=-H/2;for(const c of list){place(c,y,side);y+=c.sh+GAPY[1]}}
+ const row=nodes.filter(n=>n.kind==="persona"||n.k==="ghost:personas");if(row.length){const gap=18,tw=row.length*WID.persona+gap*(row.length-1),rh=Math.max(...row.map(n=>n.h)),ry=root.y-110-rh;
+  row.forEach((n,i)=>{n.side=0;n.x=-tw/2+i*(WID.persona+gap);n.y=ry+rh-n.h});
+  for(const c of nodes.filter(n=>n.kind==="pcard")){c.side=0;c.x=-c.w/2;c.y=ry-60-c.h}}
+ for(const c of nodes.filter(n=>n.k==="why")){c.side=0;c.x=-c.w/2;c.y=root.y+root.h+70}}
+
+// ---------- drawing ----------
+const world=document.getElementById("world"),svg=document.getElementById("links"),stage=document.getElementById("stage");
+const EL=new Map(),CUR=new Map();let NODES=[];
+const hueOf=s=>s.kind==="root"?TH.accentLine:s.A?s.A.ln:s.J?s.J.ln:s.P?s.P.ln:"#cdbff0";
+function pathsSVG(nodes){const P=k=>CUR.get(k);let out="";const root=nodes[0];
+ const edge=(p,side,inner)=>(side>0)===inner?p.x:p.x+p.w;
+ for(const c of root.vis){const p=P(c.k),sd=c.side,ex=edge(p,sd,true),cy=p.y+p.h/2,sy=Math.max(-60,Math.min(60,cy*.2)),o=p.o;
+  const d=`M${sd*40},${sy} C${sd*(R0+INNER*.45)},${sy} ${ex-sd*INNER*.45},${cy} ${ex},${cy}`;
+  out+=`<path class="lk-u" d="${d}" stroke-width="14" opacity="${o}"/><path class="lk" d="${d}" stroke="${hueOf(c)}" stroke-width="8" opacity="${o}"/>`}
+ for(const s of nodes){if(s.d<1||!s.vis.length)continue;const p=P(s.k),sd=s.side,px=edge(p,sd,false),py=p.y+p.h/2;
+  for(const c of s.vis){const q=P(c.k),qx=edge(q,sd,true),cy=q.y+q.h/2,mx=(px+qx)/2,w=[0,6,4.5,3,3][s.d]||3,o=q.o;
+   const d=`M${px},${py} C${mx},${py} ${mx},${cy} ${qx},${cy}`;
+   out+=`<path class="lk-u" d="${d}" stroke-width="${w+5}" opacity="${o*.9}"/><path class="lk" d="${d}" stroke="${hueOf(c)}" stroke-width="${w}" opacity="${o*.85}"/>`}}
+ for(const n of nodes){if(n.kind==="persona"||n.k==="ghost:personas"){const p=P(n.k),x=p.x+p.w/2,y=p.y+p.h,d=`M${x},${y} C${x},${y+60} ${x*.25},${-root.h/2-50} 0,${-root.h/2+6}`,ghost=!n.P;
+   out+=`<path class="lk-u" d="${d}" stroke-width="9" opacity="${p.o*.8}"/><path class="lk" d="${d}" stroke="${ghost?TH.accentLine:n.P.ln}" stroke-width="4.5" stroke-dasharray="${ghost||n.P.anti?"2 9":"none"}" opacity="${p.o*.8}"/>`}
+  if(n.k==="why"){const c=P(n.k),d=`M0,${root.h/2-4} C0,${root.h/2+30} 0,${c.y-30} 0,${c.y}`;
+   out+=`<path class="lk-u" d="${d}" stroke-width="11" opacity="${c.o}"/><path class="lk" d="${d}" stroke="${TH.accentLine}" stroke-width="6" opacity="${c.o}"/>`}
+  if(n.kind==="pcard"){const c=P(n.k),q=P(n.parent.k),d=`M${q.x+q.w/2},${q.y} C${q.x+q.w/2},${q.y-40} 0,${c.y+c.h+30} 0,${c.y+c.h}`;
+   out+=`<path class="lk-u" d="${d}" stroke-width="9" opacity="${c.o}"/><path class="lk" d="${d}" stroke="${n.P.ln}" stroke-width="4.5" opacity="${c.o}"/>`}}
+ // Connections between areas curve through the space around the root, from one area's inner edge to the other's.
+ if(MODE==="area"){const at=new Map(root.vis.filter(c=>c.kind==="area").map(c=>{const p=P(c.k);return [c.A.ai,{x:edge(p,c.side,true),y:p.y+p.h/2,s:c.side}]}));
+  const order=DATA.rel.map((r,i)=>i).sort((a,b)=>Math.abs(DATA.rel[a][0]-DATA.rel[a][1])-Math.abs(DATA.rel[b][0]-DATA.rel[b][1]));
+  order.forEach((ri,lane)=>{const [a,b,lab]=DATA.rel[ri];const e1=at.get(a),e2=at.get(b);if(!e1||!e2)return;const k=50+lane*16;
+   const P0=[e1.x-e1.s*8,e1.y],P1=[e1.x-e1.s*k,e1.y],P2=[e2.x-e2.s*k,e2.y],P3=[e2.x-e2.s*8,e2.y];
+   const mx=(P0[0]+3*P1[0]+3*P2[0]+P3[0])/8,my=(P0[1]+3*P1[1]+3*P2[1]+P3[1])/8,w=lab.length*7+26,cl=AREAS[a].ln;
+   out+=`<g class="rel-g${hot===a||hot===b?" hot":""}"><path class="rel" d="M${P0} C${P1} ${P2} ${P3}" stroke="${cl}"/><g class="rel-lab"><rect x="${mx-w/2}" y="${my-15}" width="${w}" height="30" rx="15" fill="#fffdfb" stroke="${cl}" stroke-width="2"/><text x="${mx}" y="${my}" dy=".35em" text-anchor="middle" font-family="Nunito,system-ui" font-size="13" font-weight="800" fill="#3e3552">${esc(lab)}</text></g></g>`})}
+ svg.innerHTML=out;svg.classList.toggle("noconn",!conn)}
+function place(){for(const s of NODES){const p=CUR.get(s.k),el=EL.get(s.k);el.style.transform=`translate(${p.x}px,${p.y}px)`;el.style.opacity=p.o}}
+
+// ---------- view ----------
+const VIEW={x:40,y:90,s:.8};
+function applyView(){world.style.transform=`translate(${VIEW.x}px,${VIEW.y}px) scale(${VIEW.s})`;document.getElementById("zl").textContent=Math.round(VIEW.s*100)+"%"}
+function bounds(nodes){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of nodes){x0=Math.min(x0,s.x-20);y0=Math.min(y0,s.y);x1=Math.max(x1,s.x+s.w+20);y1=Math.max(y1,s.y+s.h)}return {x0,y0,x1,y1}}
+const rootView=s=>({s,x:innerWidth/2,y:(tbH()+innerHeight)/2})
+function fitView(nodes,only){const b=bounds(only||nodes),vw=innerWidth,vh=innerHeight,top=tbH()+16,pad=30;
+ const s=Math.max(.04,Math.min(1.05,Math.min((vw-pad*2)/(b.x1-b.x0),(vh-top-pad)/(b.y1-b.y0))));
+ return {s,x:pad+((vw-pad*2)-(b.x1-b.x0)*s)/2-b.x0*s,y:top+((vh-top-pad)-(b.y1-b.y0)*s)/2-b.y0*s}}
+const tbH=()=>document.querySelector(".tb").getBoundingClientRect().bottom;
+
+// ---------- render with a soft tween ----------
+let raf=0;
+function render(opts={}){const nodes=visible(),seen=new Set();
+ for(const s of nodes){seen.add(s.k);let el=EL.get(s.k);if(!el){el=document.createElement("div");el.dataset.k=s.k;world.appendChild(el);EL.set(s.k,el)}
+  const dim=filtering()&&s.kind==="cap"&&!match(s.o),hit=filtering()&&s.kind==="cap"&&match(s.o);
+  el.className=`node ${s.kind==="hoodlist"||s.kind==="pcard"||s.kind==="why"?"detail "+s.kind:s.kind}${dim?" dim":""}${hit?" hit":""}${s.P&&s.P.anti&&s.kind==="persona"?" anti":""}${s.kind==="persona"&&F.pe===s.P.id?" lens":""}`;
+  el.style.width=WID[s.kind]+"px";
+  const A=s.A||s.J||s.P;if(A){el.style.setProperty("--c",A.c);el.style.setProperty("--soft",A.soft);el.style.setProperty("--ci",A.ci)}
+  const html=content(s);if(el._h!==html){const f=document.activeElement,fk=f&&el.contains(f)?(f.dataset.tog||f.dataset.ui+f.dataset.k||f.id):null;el.innerHTML=html;el._h=html;
+   if(fk){const t=[...el.querySelectorAll("[data-tog],[data-ui],textarea")].find(x=>(x.dataset.tog||x.dataset.ui+x.dataset.k||x.id)===fk);t?.focus({preventScroll:true})}}}
+ for(const [k,el] of EL)if(!seen.has(k)){el.remove();EL.delete(k);CUR.delete(k)}
+ for(const s of nodes){const el=EL.get(s.k);s.w=WID[s.kind];s.h=el.offsetHeight}
+ layout(nodes);NODES=nodes;
+ const from=new Map();for(const s of nodes){const c=CUR.get(s.k);if(c)from.set(s.k,{...c});else{let p=s.parent;while(p&&!CUR.get(p.k))p=p.parent;const pc=p?CUR.get(p.k):null;
+   from.set(s.k,pc?{x:s.side<0?pc.x+40-s.w:pc.x+(pc.w||0)-40,y:pc.y+(pc.h||0)/2-s.h/2,o:0}:{x:s.x,y:s.y,o:0})}}
+ for(const s of nodes)EL.get(s.k).classList.toggle("left",s.side<0);
+ const v0={...VIEW};let v1={...VIEW};
+ if(opts.fit)v1=fitView(nodes,opts.only);
+ if(opts.focus){const fn=nodes.filter(n=>opts.focus.includes(n.k));if(fn.length){const f=fitView(nodes,fn);v1=f;if(f.s<.35||f.s>.9){v1.s=Math.max(.35,Math.min(.9,f.s));const b=bounds(fn);v1.x=innerWidth/2-((b.x0+b.x1)/2)*v1.s;v1.y=tbH()+30-b.y0*v1.s}}}
+ else if(opts.view){const f=fitView(nodes);v1=f.s>=.4?f:rootView(.55)}
+ else if(opts.start){const f=fitView(nodes);v1=f.s>=.4?f:rootView(Math.min(.7,Math.max(.45,innerWidth/2600)))}
+ else if(opts.anchor&&from.get(opts.anchor)){const a=nodes.find(n=>n.k===opts.anchor),f=from.get(opts.anchor);v1.x=v0.x+(f.x-a.x)*v0.s;v1.y=v0.y+(f.y-a.y)*v0.s}
+ if(opts.center){const a=nodes.find(n=>n.k===opts.center);if(a){v1.s=Math.max(VIEW.s,.75);v1.x=innerWidth/2-(a.x+a.w/2)*v1.s;v1.y=(tbH()+innerHeight)/2-(a.y+Math.min(a.h,innerHeight*.6)/2)*v1.s}}
+ // Huge maps snap into place: animating thousands of nodes a frame would stutter.
+ const dur=REDUCED||opts.instant||nodes.length>900?0:520,t0=performance.now();cancelAnimationFrame(raf);
+ const ease=t=>{const c1=1.15,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)};
+ const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=ease(t),eo=Math.min(1,t*1.6);
+  for(const s of nodes){const f=from.get(s.k);CUR.set(s.k,{x:f.x+(s.x-f.x)*e,y:f.y+(s.y-f.y)*e,o:f.o+(1-f.o)*eo,w:s.w,h:s.h})}
+  VIEW.x=v0.x+(v1.x-v0.x)*e;VIEW.y=v0.y+(v1.y-v0.y)*e;VIEW.s=v0.s+(v1.s-v0.s)*Math.min(1,e);
+  place();pathsSVG(nodes);applyView();if(t<1)raf=requestAnimationFrame(step)};
+ raf=requestAnimationFrame(step);
+ renderChrome()}
+
+// ---------- levels, reveal, filters ----------
+const LVL=OPT.levelLabels;
+function openTo(level){const keep=[...OPEN].filter(k=>k==="why"||k.startsWith("p:"));OPEN.clear();keep.forEach(k=>OPEN.add(k));if(level<2)return;
+ const ks={2:["area","journey"],3:["area","group","journey","step"],4:["area","group","journey","step","cap"]}[level];
+ const walk=s=>{if(!s.kids||s.k==="hood")return;if(s.k!=="root"){if(!ks.includes(s.kind))return;OPEN.add(s.k)}for(const c of s.kids())walk(c)};
+ walk(rootSpec())}
+let LEVEL=OPT.startLevel;
+function setLevel(l){LEVEL=l;openTo(l);render({view:true})}
+function openPath(k){const parts=k.split("/");for(let i=1;i<parts.length;i++)OPEN.add(parts.slice(0,i).join("/"))}
+function goto(k,openIt=true){const m=k.startsWith("j")?"journey":"area";if(m!==MODE){MODE=m}openPath(k);if(openIt)OPEN.add(k);render({center:k});setTimeout(()=>EL.get(k)?.querySelector("[data-tog]")?.focus({preventScroll:true}),40)}
+function openPersona(id){[...OPEN].filter(x=>x.startsWith("p:")).forEach(x=>OPEN.delete(x));OPEN.add("p:"+id);render({center:"p:"+id+"/card"})}
+function openMatches(){const hits=ALL.filter(match);if(MODE==="journey"&&!hits.some(o=>o.on.length)){MODE="area";for(const el of EL.values())el.remove();EL.clear();CUR.clear()}OPEN.clear();const keys=[];
+ for(const o of hits){const ks=MODE==="area"?[`${o.pk}/c:${o.id}`]:o.on.map(([j,s])=>`j${j}/s${s}/c:${o.id}`);ks.forEach(k=>{openPath(k);keys.push(k)})}
+ render({focus:keys})}
+function renderChrome(){
+ document.querySelector('[data-act="conn"]').hidden=MODE!=="area"||!DATA.rel.length;
+ document.getElementById("lvls").innerHTML=LVL[MODE].map((n,i)=>`<button data-lvl="${i+1}" aria-pressed="${LEVEL===i+1}"><b>${i+1}</b>${n}</button>`).join("");
+ document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===MODE));
+ const fl=document.getElementById("filters"),c=counts(ALL);
+ fl.innerHTML=`<h4>Ladder step</h4><div class="chips">${LV.map(([n],i)=>`<button class="fchip" data-lv="${i}" aria-pressed="${F.lv.has(i)}" style="--c:var(--lv${i})">${mk(i)}${n} · ${c[i]}</button>`).join("")}</div><h4>How it was checked</h4><div class="chips">${ANGLES.map(([k,l])=>`<button class="fchip" data-ang="${k}" aria-pressed="${F.ang===k}">${l} · ${ALL.filter(angOk[k]).length}</button>`).join("")}</div>`;
+ const mb=document.getElementById("matchbar");if(filtering()){const n=ALL.filter(match).length;mb.hidden=false;mb.innerHTML=`<span>${F.pe?esc(PBYID.get(F.pe).name)+" · ":""}${n} of ${ALL.length} capabilities match${MODE==="journey"?` · ${ALL.filter(o=>match(o)&&o.on.length).length} on a journey`:""}</span><button class="tbtn" data-act="showmatch">Open them</button><button class="tbtn" data-act="clear">Clear</button>`}else mb.hidden=true;
+ document.getElementById("legend").innerHTML=LV.map(([n,d],i)=>`<div>${mk(i)}<b>${n}</b><span>${d}</span></div>`).join("")+`<div>${lad(4)}<span>the ladder: how far it has climbed</span></div><div><span class="badge t">🧪</span><span>tickets through the Test stage</span></div><div><span class="badge u">👀</span><span>UX reviews</span> <span class="badge p">🎭</span><span>persona try-outs</span></div><div><span class="badge d">🎨</span><span>has a design</span> <span class="badge j">🧭</span><span>journey steps</span></div><div><span>Dotted curves around ${esc(NAME)}: areas that work together. Hover an area to read them.</span></div><div><span>Above ${esc(NAME)}: the people it's for. Tap one to meet them and light up what they use.</span></div><div><span>Tap ${esc(NAME)} itself for the why: what it is, where it's going, what it promises.</span></div>`}
+
+// ---------- pan, zoom, pinch ----------
+const ptrs=new Map();let drag=null,moved=false,pinch=null;
+stage.addEventListener("pointerdown",e=>{if(e.target.closest("a,textarea,input,.cm-form"))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptrs.size===1){drag={x:e.clientX,y:e.clientY,vx:VIEW.x,vy:VIEW.y};moved=false}
+ if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:VIEW.s,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,vx:VIEW.x,vy:VIEW.y};drag=null}});
+addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],s=Math.max(.1,Math.min(2,pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));VIEW.x=pinch.cx-(pinch.cx-pinch.vx)*s/pinch.s;VIEW.y=pinch.cy-(pinch.cy-pinch.vy)*s/pinch.s;VIEW.s=s;moved=true;applyView();return}
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;stage.classList.add("drag");cancelAnimationFrame(raf);VIEW.x=drag.vx+dx;VIEW.y=drag.vy+dy;applyView()}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){drag=null;stage.classList.remove("drag")}};
+addEventListener("pointerup",up);addEventListener("pointercancel",up);
+function zoomAt(f,cx=innerWidth/2,cy=innerHeight/2){const s=Math.max(.1,Math.min(2,VIEW.s*f));VIEW.x=cx-(cx-VIEW.x)*s/VIEW.s;VIEW.y=cy-(cy-VIEW.y)*s/VIEW.s;VIEW.s=s;applyView()}
+stage.addEventListener("wheel",e=>{if(e.target.closest("textarea"))return;e.preventDefault();cancelAnimationFrame(raf);
+ if(e.ctrlKey||e.metaKey)zoomAt(Math.exp(-e.deltaY*.01),e.clientX,e.clientY);else{VIEW.x-=e.deltaX;VIEW.y-=e.deltaY;applyView()}},{passive:false});
+
+// ---------- clicks and keys ----------
+const popOpen=id=>{const p=document.getElementById(id);return !p.hidden};
+function togglePop(id,btn,on){const p=document.getElementById(id);p.hidden=on===undefined?!p.hidden:!on;if(btn)btn.setAttribute("aria-expanded",!p.hidden)}
+document.addEventListener("click",e=>{const t=e.target;
+ if(moved&&stage.contains(t)){moved=false;return}
+ if(t.closest("[data-cm-send]")){sendComment(t.closest("[data-cm-send]"));return}
+ const g=t.closest("[data-goto]");if(g){document.getElementById("cmpop").hidden=true;goto(g.dataset.goto);return}
+ const pz=t.closest("[data-persona]");if(pz){openPersona(pz.dataset.persona);return}
+ const ln=t.closest("[data-lens]");if(ln){F.pe=F.pe===ln.dataset.lens?null:ln.dataset.lens;render({instant:true});return}
+ const tg=t.closest("[data-tog]");if(tg){const k=tg.dataset.tog;if(k.startsWith("p:")&&!OPEN.has(k))[...OPEN].filter(x=>x.startsWith("p:")).forEach(x=>OPEN.delete(x));OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render(k.startsWith("p:")&&OPEN.has(k)?{center:k+"/card"}:k==="why"&&OPEN.has(k)?{center:"why"}:{anchor:k});return}
+ const u=t.closest("[data-ui]");if(u){const set=UI[u.dataset.ui],k=u.dataset.k;set.has(k)?set.delete(k):set.add(k);render({anchor:k});return}
+ const lv=t.closest("[data-lvl]");if(lv){setLevel(+lv.dataset.lvl);return}
+ const md=t.closest("[data-mode]");if(md&&md.dataset.mode!==MODE){MODE=md.dataset.mode;for(const el of EL.values())el.remove();EL.clear();CUR.clear();openTo(LEVEL);render({view:true,instant:true});return}
+ const fl=t.closest("[data-lv]");if(fl){const i=+fl.dataset.lv;F.lv.has(i)?F.lv.delete(i):F.lv.add(i);render({instant:true});return}
+ const an=t.closest("[data-ang]");if(an){F.ang=F.ang===an.dataset.ang?null:an.dataset.ang;render({instant:true});return}
+ const a=t.closest("[data-act]");if(a){const v=a.dataset.act;
+  if(v==="filters"){togglePop("filters",a);return}
+  if(v==="setup"){togglePop("setup",a);return}
+  if(v==="legend"){togglePop("legend",a);return}
+  if(v==="comments"){openComments();togglePop("cmpop");return}
+  if(v==="conn"){conn=!conn;a.setAttribute("aria-pressed",conn);pathsSVG(NODES);return}
+  if(v==="zin"){zoomAt(1.2);return}if(v==="zout"){zoomAt(1/1.2);return}
+  if(v==="fit"){render({fit:true});return}
+  if(v==="showmatch"){openMatches();return}
+  if(v==="clear"){F.lv.clear();F.ang=null;F.q="";F.pe=null;document.getElementById("q").value="";render({instant:true});return}}
+ if(!t.closest(".pop,.tb,.legend")){togglePop("filters",document.querySelector('[data-act="filters"]'),false);togglePop("setup",document.getElementById("setup-btn"),false);document.getElementById("cmpop").hidden=true}});
+stage.addEventListener("pointerover",e=>{const n=e.target.closest(".node.area");const k=n?+n.dataset.k.slice(1):-1;if(k!==hot){hot=k;if(MODE==="area")pathsSVG(NODES)}});
+stage.addEventListener("focusin",e=>{const n=e.target.closest(".node.area");hot=n?+n.dataset.k.slice(1):-1;if(MODE==="area")pathsSVG(NODES)});
+let qt;document.getElementById("q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value.trim();render({instant:true})},160)});
+document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&F.q)openMatches()});
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;
+ if(e.key==="+"||e.key==="=")zoomAt(1.2);else if(e.key==="-")zoomAt(1/1.2);else if(e.key==="0")render({fit:true});
+ else if(e.key.startsWith("Arrow")&&!e.target.closest("button,a")){const d=80;VIEW.x+=e.key==="ArrowLeft"?d:e.key==="ArrowRight"?-d:0;VIEW.y+=e.key==="ArrowUp"?d:e.key==="ArrowDown"?-d:0;applyView()}
+ else if(e.key==="Escape"){document.getElementById("cmpop").hidden=true;togglePop("filters",document.querySelector('[data-act="filters"]'),false)}});
+addEventListener("resize",()=>applyView());
+
+// ---------- comments: the owner asks for a change or an addition; a Claude session reads them, acts, and replies ----------
+// Rows live in this artifact's database, collection "comments":
+// {item: <capability id> | "_general", title, text, at, by, status: "open" | "done" | "declined", reply?, repliedAt?}
+let CM=[],cmDb=null,cmMe=null,cmState="loading";const drafts={};const byCap=new Map();
+function openFor(cid){return (byCap.get(cid)||[]).filter(c=>c.status==="open").length}
+const cmDate=iso=>{try{return new Date(iso).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}catch(e){return ""}};
+function cmItem(c,withTitle){const st=c.status==="open"?"Open":c.status==="done"?"Done":"Not doing";const o=BYID.get(c.item);
+ return `<li class="cm ${c.status}"><div class="cm-meta"><span class="cm-st">${st}</span> · ${cmDate(c.at)}${withTitle?` · ${o?`<button class="chip" data-goto="${o.pk}/c:${esc(o.id)}">${esc(o.t)}</button>`:"General"}`:""}</div><div class="cm-text">${esc(c.text)}</div>${c.reply?`<div class="cm-reply"><b>Claude${c.repliedAt?" · "+cmDate(c.repliedAt):""}:</b> ${esc(c.reply)}</div>`:""}</li>`}
+function composer(item,title,k){const id="cm-"+String(k).replace(/[^a-z0-9]/gi,"_");
+ if(!cmDb)return `<p class="cm-off">${cmState==="loading"?"Loading comments…":"Comments work when this page is open on claude.ai and you're signed in."}</p>`;
+ return `<div class="cm-form"><label class="sr" for="${id}">Your comment</label><textarea id="${id}" data-item="${esc(item)}" data-title="${esc(title)}" rows="3" placeholder="Ask for a change or an addition">${esc(drafts[item]||"")}</textarea><div class="cm-row"><button class="cm-send" data-cm-send="${id}">Send</button><span class="cm-msg" id="${id}-msg" role="status"></span></div></div>`}
+function openComments(){const open=CM.filter(c=>c.status==="open"),closed=CM.filter(c=>c.status!=="open");
+ document.getElementById("cmpop").innerHTML=`<h4>Suggest something new</h4>${composer("_general","General","general")}<h4 style="margin-top:12px">Open · ${open.length}</h4><ul class="cm-list">${open.length?open.map(c=>cmItem(c,true)).join(""):`<li class="cm-none">Nothing open.</li>`}</ul>${closed.length?`<h4>Answered · ${closed.length}</h4><ul class="cm-list">${closed.map(c=>cmItem(c,true)).join("")}</ul>`:""}`}
+async function sendComment(btn){const id=btn.dataset.cmSend,ta=document.getElementById(id),msg=document.getElementById(id+"-msg");if(!ta||!cmDb)return;
+ const text=ta.value.trim();if(!text){msg.textContent="Type your comment first.";return}
+ btn.disabled=true;msg.textContent="Sending…";const item=ta.dataset.item;
+ try{await cmDb.collection("comments").add({item,title:ta.dataset.title||"",text,at:new Date().toISOString(),by:cmMe,status:"open"});drafts[item]="";ta.value="";msg.textContent="Sent. A Claude session will pick it up."}
+ catch(e){msg.textContent=e&&e.code==="permission_denied"?"You can read comments here but not add them.":"Not sent. Try again in a moment."}
+ finally{btn.disabled=false}}
+document.addEventListener("input",e=>{const ta=e.target.closest&&e.target.closest(".cm-form textarea");if(ta)drafts[ta.dataset.item]=ta.value});
+function cmRefresh(){byCap.clear();for(const c of CM){if(!byCap.has(c.item))byCap.set(c.item,[]);byCap.get(c.item).push(c)}
+ const n=CM.filter(c=>c.status==="open").length,b=document.getElementById("cm-btn");b.hidden=!cmDb;b.textContent=n?`💬 ${n} open`:"💬";
+ if(popOpen("cmpop")&&!document.activeElement?.closest("#cmpop"))openComments();
+ if(!document.activeElement?.closest(".cm-form"))render({instant:true})}
+(async()=>{const c=window.claude;if(!OPT.comments||!c||!c.use){cmState="off";return}
+ const timer=setTimeout(()=>{if(cmState==="loading"){cmState="off";cmRefresh()}},10000);
+ try{const [db,user]=await Promise.all([c.use("db"),c.use("user")]);
+  if(!db){cmState="off";clearTimeout(timer);cmRefresh();return}
+  cmDb=db;try{cmMe=user?await user.id():null}catch(e){cmMe=null}
+  db.collection("comments").orderBy("at","desc").onSnapshot(snap=>{clearTimeout(timer);cmState="on";CM=snap.docs.map(d=>({id:d.id,...d.data()}));cmRefresh()},()=>{clearTimeout(timer);cmState="off";cmRefresh()});
+  cmRefresh()}catch(e){cmState="off";clearTimeout(timer)}})();
+
+// ---------- start ----------
+// Open on the whole map when it fits readably, otherwise on the root; Fit always shows all of it.
+document.getElementById("brand").textContent=(DATA.product.emoji?DATA.product.emoji+" ":"")+NAME;
+if(!DATA.rel.length)document.querySelector('[data-act="conn"]').hidden=true;
+document.querySelector('[data-act="conn"]').setAttribute("aria-pressed",conn);
+const RD=DATA.readiness;
+if(RD&&OPT.showSetup!==false){const b=document.getElementById("setup-btn");b.hidden=false;b.textContent=(DATA.intakeProblems||[]).length?`⚠ ${(DATA.intakeProblems).length} · Setup ${RD.score}%`:RD.score===100?"✓ Ready":`Setup ${RD.score}%`;b.classList.add(RD.score>=85?"score-hi":RD.score>=60?"score-mid":"score-lo");
+ const IP=DATA.intakeProblems||[];
+ document.getElementById("setup").innerHTML=(IP.length?`<h4>Intake problems · ${IP.length}</h4><p style="margin:0 0 4px;font-size:12.5px;color:var(--mut)">These were left out or patched so the map could still build. Fix the issue and it updates.</p>${IP.map(x=>`<div class="rd no"><i>!</i><span>${esc(x.text)}${x.url?` <a href="${esc(x.url)}" target="_blank" rel="noopener">Open the issue →</a>`:""}</span></div>`).join("")}<div style="height:10px"></div>`:"")+`<h4>Map readiness · ${RD.score}%</h4><p style="margin:0 0 4px;font-size:12.5px;color:var(--mut)">What makes this map complete. Close a gap, rebuild, and it updates here.</p>`+RD.items.map(x=>{const u=x.ok==="yes"?null:newIssue(x.template);return `<div class="rd ${x.ok}"><i>${x.ok==="yes"?"✓":x.ok==="part"?"½":"✗"}</i><span><b>${esc(x.item)}</b>${esc(x.detail)}${x.ok==="yes"?"":`<small>${esc(x.fix)}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">Create it →</a>`:""}</small>`}</span></div>`}).join("")}
+openTo(LEVEL);if(OPT.openWhy&&(DATA.why||true))OPEN.add("why");render({start:true,instant:true});
+document.fonts?.ready.then(()=>render({start:true,instant:true}));
+</script>

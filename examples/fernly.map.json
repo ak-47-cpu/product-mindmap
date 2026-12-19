@@ -1,0 +1,983 @@
+{
+  "product": {
+    "name": "Fernly",
+    "emoji": "🌿",
+    "title": "Fernly · Mind map"
+  },
+  "theme": {
+    "preset": "meadow",
+    "intensity": "medium"
+  },
+  "options": {
+    "startLevel": 2,
+    "openWhy": true,
+    "comments": false
+  },
+  "why": {
+    "description": "Fernly is a plant-care app for people who love plants but forget them. Snap a photo, and it tells you what each plant needs this week, and nags nobody.",
+    "vision": [
+      "A world where every plant on a windowsill gets to grow old.",
+      "Nobody has to remember what each one needs.",
+      "Nobody feels guilty about a droopy leaf."
+    ],
+    "mission": "Learn each plant from a photo, and tell you the one thing it needs today.",
+    "promises": [
+      {
+        "title": "Snap and done",
+        "text": "One photo adds a plant. No forms, no Latin names."
+      },
+      {
+        "title": "One thing today",
+        "text": "Open it and see the one plant that needs you, and why."
+      },
+      {
+        "title": "Seasons, handled",
+        "text": "Watering changes with the light, so you don't have to."
+      },
+      {
+        "title": "Kind, always",
+        "text": "A plant you lost is a lesson, never a red mark."
+      },
+      {
+        "title": "Yours",
+        "text": "Your photos stay yours. Nothing sold, nothing shared."
+      }
+    ],
+    "never": "No streaks, no guilt, no selling your photos.",
+    "honest": "Some of this is still being grown. The map shows how far each piece has got."
+  },
+  "areas": [
+    {
+      "id": "add",
+      "name": "Add plants",
+      "purpose": "Get every plant in, in seconds",
+      "groups": [
+        {
+          "name": "Snap it",
+          "groups": [
+            {
+              "name": "One plant",
+              "capabilities": [
+                {
+                  "id": "photo-id",
+                  "title": "Snap a photo, Fernly names the plant",
+                  "status": "built",
+                  "description": "Point the camera at a plant; Fernly suggests what it is and you confirm.",
+                  "story": "I hold my phone up to the fern on the shelf, tap once, and it says 'Boston fern?'. Yes.",
+                  "tickets": [
+                    {
+                      "title": "Plant recognition from a photo",
+                      "status": "built",
+                      "tested": true
+                    },
+                    {
+                      "title": "Ask when unsure",
+                      "status": "built",
+                      "tested": true
+                    }
+                  ],
+                  "acceptance": [
+                    "A clear photo names the plant in under 3 seconds",
+                    "When unsure, it shows its top 3 guesses with photos"
+                  ],
+                  "edgeCases": [
+                    "Dark room or blurry photo",
+                    "Two plants in one pot",
+                    "A plant Fernly has never seen"
+                  ],
+                  "metrics": [
+                    "Share of plants confirmed on the first guess"
+                  ],
+                  "platforms": [
+                    "iPhone",
+                    "Android",
+                    "Web (upload)"
+                  ],
+                  "dependsOn": [
+                    "rooms"
+                  ]
+                },
+                {
+                  "id": "name-it",
+                  "title": "Give a plant a nickname",
+                  "status": "built",
+                  "description": "Call the monstera 'Monty' and it says Monty everywhere.",
+                  "tickets": [
+                    {
+                      "title": "Nicknames",
+                      "status": "built"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Many at once",
+              "capabilities": [
+                {
+                  "id": "bulk-add",
+                  "title": "Add a whole shelf at once",
+                  "status": "next",
+                  "description": "One wide photo, several plants found and added.",
+                  "tickets": [
+                    {
+                      "title": "Find several plants in one photo",
+                      "status": "planned"
+                    }
+                  ],
+                  "risks": [
+                    "Wrong guesses multiply: one bad photo adds five wrong plants"
+                  ],
+                  "questions": [
+                    "Confirm each plant, or all at once?"
+                  ]
+                },
+                {
+                  "id": "import-list",
+                  "title": "Import a list from another app",
+                  "status": "idea",
+                  "description": "Bring plants over from a spreadsheet or another plant app."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Where it lives",
+          "capabilities": [
+            {
+              "id": "rooms",
+              "title": "Rooms and windowsills",
+              "status": "built",
+              "description": "Each plant has a spot, so light and care fit where it lives.",
+              "tickets": [
+                {
+                  "title": "Rooms with light levels",
+                  "status": "built"
+                }
+              ]
+            },
+            {
+              "id": "light-meter",
+              "title": "Measure the light with the camera",
+              "status": "next",
+              "description": "A quick light reading for each spot.",
+              "tickets": [
+                {
+                  "title": "Camera light reading",
+                  "status": "built"
+                },
+                {
+                  "title": "Light history per spot",
+                  "status": "planned"
+                }
+              ],
+              "notes": "Phone light sensors vary a lot; readings are rough guides, never exact numbers."
+            },
+            {
+              "id": "move-plant",
+              "title": "Move a plant, care follows",
+              "status": "built",
+              "description": "Move it to the bedroom and its watering adjusts to the new light.",
+              "tickets": [
+                {
+                  "title": "Move between rooms",
+                  "status": "built",
+                  "tested": true
+                }
+              ],
+              "dependsOn": [
+                "rooms",
+                "season-water"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "care",
+      "name": "Care",
+      "purpose": "Know what each plant needs, today",
+      "groups": [
+        {
+          "name": "Today",
+          "capabilities": [
+            {
+              "id": "one-plant",
+              "title": "One plant that needs you, with why",
+              "status": "built",
+              "description": "Today shows the single plant most in need, and the reason.",
+              "story": "It says 'Water the monstera: the soil's been dry since Tuesday.' I water it. Done.",
+              "tickets": [
+                {
+                  "title": "Pick today's plant",
+                  "status": "built",
+                  "tested": true
+                },
+                {
+                  "title": "Say why",
+                  "status": "built",
+                  "tested": true
+                }
+              ],
+              "acceptance": [
+                "Opens on one plant, never a list",
+                "The reason fits on one line, in plain words"
+              ],
+              "edgeCases": [
+                "Nothing needs care today",
+                "Ten plants all due at once after a holiday"
+              ],
+              "metrics": [
+                "Share of days the first plant shown gets cared for"
+              ],
+              "platforms": [
+                "iPhone",
+                "Android",
+                "Web"
+              ]
+            },
+            {
+              "id": "done-tap",
+              "title": "Done in one tap",
+              "status": "built",
+              "description": "Mark care done; undo if you slip.",
+              "tickets": [
+                {
+                  "title": "Done with undo",
+                  "status": "built",
+                  "tested": true
+                }
+              ]
+            },
+            {
+              "id": "not-now",
+              "title": "Not now, with a reason",
+              "status": "next",
+              "description": "Skip today's plant and say why: away, already did it, looks fine.",
+              "tickets": [
+                {
+                  "title": "Skip reasons",
+                  "status": "planned"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Rhythm",
+          "groups": [
+            {
+              "name": "Water",
+              "capabilities": [
+                {
+                  "id": "season-water",
+                  "title": "Watering follows the seasons",
+                  "status": "built",
+                  "description": "Less in winter, more in summer, without you changing anything.",
+                  "tickets": [
+                    {
+                      "title": "Seasonal schedule",
+                      "status": "built"
+                    }
+                  ]
+                },
+                {
+                  "id": "soil-check",
+                  "title": "Finger test prompt",
+                  "status": "built",
+                  "description": "'Poke the soil: dry 2 cm down? Water.' instead of a fixed schedule.",
+                  "tickets": [
+                    {
+                      "title": "Soil check prompt",
+                      "status": "built"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Feed and repot",
+              "capabilities": [
+                {
+                  "id": "feed",
+                  "title": "Feeding reminders in growing season",
+                  "status": "next",
+                  "description": "A gentle nudge to feed, spring to autumn only.",
+                  "tickets": [
+                    {
+                      "title": "Feeding plan",
+                      "status": "planned"
+                    }
+                  ]
+                },
+                {
+                  "id": "repot",
+                  "title": "Time to repot",
+                  "status": "idea",
+                  "description": "Roots out of the bottom? Fernly suggests a bigger pot and when."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Away",
+          "capabilities": [
+            {
+              "id": "holiday-mode",
+              "title": "Holiday mode for a plant sitter",
+              "status": "idea",
+              "description": "A simple list for whoever waters while you're away.",
+              "questions": [
+                "Does the sitter need the app, or a link?"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "name": "Help",
+      "purpose": "When a plant looks sad",
+      "groups": [
+        {
+          "name": "Diagnose",
+          "capabilities": [
+            {
+              "id": "leaf-doctor",
+              "title": "Photo a sad leaf, get likely causes",
+              "status": "next",
+              "description": "Yellow, brown or spotty: three likely causes and what to try first.",
+              "tickets": [
+                {
+                  "title": "Leaf symptoms model",
+                  "status": "built"
+                },
+                {
+                  "title": "What to try first",
+                  "status": "planned"
+                }
+              ],
+              "risks": [
+                "A confident wrong diagnosis could kill a healthy plant"
+              ],
+              "acceptance": [
+                "Always shows the most likely cause first, with how sure it is"
+              ]
+            },
+            {
+              "id": "pest-alert",
+              "title": "Pest spotted, neighbours warned",
+              "status": "idea",
+              "description": "Fernly checks the plants next to an infested one."
+            }
+          ]
+        },
+        {
+          "name": "Learn",
+          "capabilities": [
+            {
+              "id": "care-card",
+              "title": "A care card per plant",
+              "status": "built",
+              "description": "Light, water, soil and pets, on one friendly card.",
+              "tickets": [
+                {
+                  "title": "Care cards",
+                  "status": "built",
+                  "tested": true
+                }
+              ]
+            },
+            {
+              "id": "pet-safe",
+              "title": "Safe for cats and dogs?",
+              "status": "built",
+              "description": "A clear yes or no on every plant card.",
+              "tickets": [
+                {
+                  "title": "Pet safety flag",
+                  "status": "built"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grow",
+      "name": "Watch it grow",
+      "purpose": "See your plants get bigger",
+      "groups": [
+        {
+          "name": "Photos",
+          "capabilities": [
+            {
+              "id": "timeline",
+              "title": "A photo timeline per plant",
+              "status": "next",
+              "description": "Snap it every month and watch it grow.",
+              "tickets": [
+                {
+                  "title": "Plant timeline",
+                  "status": "planned"
+                }
+              ]
+            },
+            {
+              "id": "new-leaf",
+              "title": "Celebrate a new leaf",
+              "status": "idea",
+              "description": "Log a new leaf and see it on the timeline."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "name": "Share",
+      "purpose": "Plants are better together",
+      "groups": [
+        {
+          "name": "Household",
+          "capabilities": [
+            {
+              "id": "household",
+              "title": "Share care with your household",
+              "status": "built",
+              "description": "Whoever waters it marks it done, so nobody drowns the cactus.",
+              "tickets": [
+                {
+                  "title": "Shared plants",
+                  "status": "built",
+                  "tested": true
+                }
+              ]
+            },
+            {
+              "id": "who-watered",
+              "title": "Who watered what",
+              "status": "built",
+              "description": "See who did it and when.",
+              "tickets": [
+                {
+                  "title": "Care history",
+                  "status": "built"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Community",
+          "capabilities": [
+            {
+              "id": "cuttings",
+              "title": "Swap cuttings nearby",
+              "status": "idea",
+              "description": "Offer a cutting; someone nearby picks it up."
+            },
+            {
+              "id": "ask-expert",
+              "title": "Ask a plant person",
+              "status": "idea",
+              "description": "Send a photo to a real expert for a second opinion."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "you",
+      "name": "Your stuff",
+      "purpose": "Yours, safe, everywhere",
+      "groups": [
+        {
+          "name": "Devices",
+          "capabilities": [
+            {
+              "id": "sync",
+              "title": "Same plants on every device",
+              "status": "built",
+              "description": "Phone, tablet and web agree.",
+              "tickets": [
+                {
+                  "title": "Sync",
+                  "status": "built",
+                  "tested": true
+                }
+              ]
+            },
+            {
+              "id": "offline",
+              "title": "Works offline",
+              "status": "built",
+              "description": "Mark care done on a train with no signal; it catches up later.",
+              "tickets": [
+                {
+                  "title": "Offline queue",
+                  "status": "built"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Privacy",
+          "capabilities": [
+            {
+              "id": "photos-private",
+              "title": "Photos stay private",
+              "status": "built",
+              "description": "Your plant photos are never shared or sold.",
+              "tickets": [
+                {
+                  "title": "Private storage",
+                  "status": "built"
+                }
+              ]
+            },
+            {
+              "id": "export",
+              "title": "Export everything",
+              "status": "next",
+              "description": "All your plants and photos in one file.",
+              "tickets": [
+                {
+                  "title": "Export",
+                  "status": "planned"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "add",
+      "to": "care",
+      "label": "Known on arrival",
+      "why": "A plant added by photo already has a care plan."
+    },
+    {
+      "from": "help",
+      "to": "care",
+      "label": "Fixes become care",
+      "why": "A diagnosis changes the plant's schedule."
+    },
+    {
+      "from": "share",
+      "to": "care",
+      "label": "Done by anyone",
+      "why": "Household members tick the same care."
+    },
+    {
+      "from": "grow",
+      "to": "help",
+      "label": "Spot changes early",
+      "why": "A timeline shows a plant slowly declining."
+    },
+    {
+      "from": "you",
+      "to": "share",
+      "label": "Everyone in sync",
+      "why": "Shared plants need the same data on every phone."
+    }
+  ],
+  "journeys": [
+    {
+      "title": "A new plant comes home",
+      "summary": "From the shop bag to a care plan in a minute.",
+      "steps": [
+        {
+          "title": "Snap it",
+          "story": "You unpack the pothos, take one photo, and Fernly knows what it is.",
+          "capabilities": [
+            "photo-id",
+            "name-it"
+          ]
+        },
+        {
+          "title": "Give it a spot",
+          "story": "You pick the kitchen windowsill; Fernly notes it's bright.",
+          "capabilities": [
+            "rooms",
+            "light-meter"
+          ]
+        },
+        {
+          "title": "Read its card",
+          "story": "Bright, indirect light, water when dry, safe for the cat.",
+          "capabilities": [
+            "care-card",
+            "pet-safe"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A normal Tuesday",
+      "summary": "One plant, one minute, nothing to remember.",
+      "steps": [
+        {
+          "title": "See today's plant",
+          "story": "The monstera needs water, because the soil's been dry since Tuesday.",
+          "capabilities": [
+            "one-plant",
+            "soil-check"
+          ]
+        },
+        {
+          "title": "Done",
+          "story": "One tap, and the rest of the jungle waits quietly.",
+          "capabilities": [
+            "done-tap",
+            "household",
+            "who-watered"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Something looks wrong",
+      "summary": "A yellow leaf, and a calm next step.",
+      "steps": [
+        {
+          "title": "Photo the leaf",
+          "story": "Three likely causes, most likely first: too much water.",
+          "capabilities": [
+            "leaf-doctor"
+          ]
+        },
+        {
+          "title": "Care adjusts",
+          "story": "Watering slows down for two weeks, on its own.",
+          "capabilities": [
+            "season-water"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Moving house",
+      "summary": "New windows, same happy plants.",
+      "steps": [
+        {
+          "title": "Move them",
+          "story": "You move each plant to its new room in the app.",
+          "capabilities": [
+            "move-plant",
+            "rooms"
+          ]
+        },
+        {
+          "title": "Care follows",
+          "story": "The darker bedroom means less water for the fern.",
+          "capabilities": [
+            "season-water",
+            "offline"
+          ]
+        }
+      ]
+    }
+  ],
+  "personas": [
+    {
+      "id": "maya",
+      "name": "Maya",
+      "archetype": "The Busy Plant Parent",
+      "tag": "Who we build for",
+      "role": "31, nurse on rotating shifts in Leeds. Fourteen plants, two windowsills, no fixed routine.",
+      "quote": "I love them. I just can't remember who drank on Sunday.",
+      "isFor": "A memory for her plants, so her days off stay hers.",
+      "needs": [
+        "Know which plant needs her today",
+        "Care that fits shift work",
+        "No guilt when one dies"
+      ],
+      "frustrations": [
+        "Apps that want a schedule she can't keep",
+        "Red overdue badges",
+        "Too many notifications"
+      ],
+      "jobs": [
+        {
+          "job": "Add the plant she just bought",
+          "capabilities": [
+            "photo-id",
+            "rooms"
+          ]
+        },
+        {
+          "job": "Water the right plant before a night shift",
+          "capabilities": [
+            "one-plant",
+            "done-tap"
+          ]
+        }
+      ],
+      "look": {
+        "skin": "#e9b996",
+        "hair": "#2b1d18",
+        "style": "long",
+        "top": "plain",
+        "topA": "#4f9d8a",
+        "bg": "#cfeedd"
+      },
+      "source": "Research notes, Jan 2027",
+      "profile": {
+        "age": 31,
+        "location": "Leeds, UK",
+        "occupation": "Nurse on rotating shifts",
+        "household": "Lives with her partner and a cat"
+      },
+      "tech": {
+        "primaryDevice": "iPhone 13",
+        "viewport": "390×844, touch, one-handed",
+        "comfort": "Confident user, not a tinkerer",
+        "devices": [
+          "iPhone 13 (always)",
+          "A shared family iPad (sometimes)"
+        ],
+        "apps": [
+          "WhatsApp",
+          "Instagram",
+          "NHS rota app"
+        ],
+        "graveyard": [
+          "Planta (a 7-day trial)",
+          "Phone reminders she now ignores"
+        ]
+      },
+      "accessibility": [
+        "Tired eyes after night shifts: needs text that's easy to read in dim light",
+        "Often uses the phone one-handed, holding a watering can"
+      ],
+      "context": [
+        "Before a night shift, 2 minutes in the kitchen",
+        "Days off, slower, in the morning",
+        "Never at a desk"
+      ],
+      "goals": [
+        "Keep all fourteen plants alive",
+        "Spend her days off doing things, not remembering things"
+      ],
+      "fears": [
+        "Another app that nags",
+        "Killing the plant her mum gave her"
+      ],
+      "habits": [
+        "Waters everything on Sunday whether it needs it or not",
+        "Checks her phone in short bursts"
+      ],
+      "motivations": [
+        "Plants make the flat feel like home",
+        "Pride when a new leaf unfurls"
+      ],
+      "personality": [
+        {
+          "scale": "Planner ↔ improviser",
+          "value": "Improviser"
+        },
+        {
+          "scale": "Achievement ↔ relief",
+          "value": "Relief"
+        },
+        {
+          "scale": "Guilt sensitivity",
+          "value": "High"
+        }
+      ],
+      "goodDay": "Opens Fernly before a shift, waters the one plant it shows, and doesn't think about plants again until tomorrow.",
+      "patience": "Low: gives up after two confusing screens",
+      "uiLens": [
+        "Can Maya see today's plant within 3 seconds of opening?",
+        "Can every main action be done one-handed with a thumb?",
+        "Is all text readable in a dim kitchen?",
+        "Does anything shame her (red, counts, missed days)?",
+        "Can she undo a wrong tap?"
+      ],
+      "confidence": "research"
+    },
+    {
+      "id": "tom",
+      "name": "Tom",
+      "archetype": "The Flatmate",
+      "tag": "Also for",
+      "role": "26, shares a flat with two friends and a fiddle-leaf fig nobody owns.",
+      "quote": "Did anyone water the fig?",
+      "isFor": "One place where the whole flat sees who did what.",
+      "needs": [
+        "See if it's already been watered",
+        "Share without nagging"
+      ],
+      "frustrations": [
+        "Group chats about the fig"
+      ],
+      "jobs": [
+        {
+          "job": "Check the fig before watering it again",
+          "capabilities": [
+            "household",
+            "done-tap"
+          ]
+        }
+      ],
+      "look": {
+        "skin": "#f2cdb0",
+        "hair": "#8a5a3b",
+        "style": "short",
+        "glasses": "#333333",
+        "top": "stripes",
+        "topA": "#e07a5f",
+        "topB": "#ffffff",
+        "bg": "#ffe3c4"
+      },
+      "profile": {
+        "age": 26,
+        "location": "Manchester, UK",
+        "occupation": "Junior UX designer",
+        "household": "Shares a flat with two friends"
+      },
+      "tech": {
+        "primaryDevice": "Pixel 7",
+        "viewport": "412×915, touch",
+        "comfort": "Very comfortable; notices every rough edge",
+        "devices": [
+          "Pixel 7",
+          "Work MacBook"
+        ],
+        "apps": [
+          "Discord",
+          "Notion",
+          "Spotify"
+        ],
+        "graveyard": [
+          "A shared chores app the flat abandoned"
+        ]
+      },
+      "accessibility": [
+        "Red-green colour blind: can't rely on colour alone"
+      ],
+      "context": [
+        "In the hallway, glancing before watering the shared fig",
+        "Evenings, on the sofa"
+      ],
+      "goals": [
+        "Stop the flat arguing about the fig"
+      ],
+      "fears": [
+        "Being the one who killed the fig",
+        "Another group chat"
+      ],
+      "habits": [
+        "Waters the fig 'just in case' if nobody says anything"
+      ],
+      "motivations": [
+        "A calm flat"
+      ],
+      "goodDay": "Sees in one glance that Priya watered the fig this morning, and doesn't drown it.",
+      "patience": "Medium",
+      "uiLens": [
+        "Is 'already watered today' clear without relying on colour?",
+        "Can he see who did it and when in one glance?",
+        "Does Android feel native (back button, share sheet)?"
+      ],
+      "confidence": "assumed",
+      "source": "Interviews with 4 flatmates, Dec 2026"
+    },
+    {
+      "id": "greta",
+      "name": "Greta",
+      "archetype": "The Botanist",
+      "tag": "Who we're not for",
+      "anti": true,
+      "role": "54, keeps a spreadsheet of soil pH and fertiliser ratios for 200 plants.",
+      "quote": "Where do I enter the NPK ratio?",
+      "isFor": "Nothing, on purpose. She wants a lab notebook; Fernly is a gentle reminder.",
+      "needs": [
+        "Custom fields for every measurement",
+        "Charts of soil moisture"
+      ],
+      "frustrations": [
+        "Not enough data"
+      ],
+      "jobs": [
+        {
+          "job": "Log a fertiliser feed with exact amounts",
+          "capabilities": [
+            "season-water"
+          ]
+        }
+      ],
+      "look": {
+        "skin": "#f5d6c0",
+        "hair": "#b8b8b8",
+        "style": "bob",
+        "glasses": "#7a4b2a",
+        "top": "plain",
+        "topA": "#6c757d",
+        "bg": "#e6e3ea"
+      },
+      "profile": {
+        "age": 54,
+        "location": "Edinburgh, UK",
+        "occupation": "Retired botanist"
+      },
+      "tech": {
+        "primaryDevice": "iPad",
+        "viewport": "820×1180"
+      },
+      "patience": "High, and critical",
+      "confidence": "assumed"
+    }
+  ],
+  "reviews": [
+    {
+      "kind": "ux",
+      "title": "UX review: Today's plant",
+      "date": "2027-01-12",
+      "url": "https://example.com/reviews/today",
+      "capabilities": [
+        "one-plant",
+        "done-tap"
+      ]
+    },
+    {
+      "kind": "persona",
+      "persona": "maya",
+      "title": "Maya, Jan 2027: \"It knew my fern before I did\"",
+      "date": "2027-01-14",
+      "capabilities": [
+        "photo-id",
+        "one-plant"
+      ]
+    },
+    {
+      "kind": "persona",
+      "persona": "greta",
+      "title": "Greta, Jan 2027: \"Pleasant, and far too simple\"",
+      "date": "2027-01-15",
+      "capabilities": [
+        "season-water"
+      ]
+    }
+  ],
+  "underTheHood": [
+    {
+      "title": "Nightly photo backup",
+      "status": "built"
+    },
+    {
+      "title": "Model evaluation set",
+      "status": "planned"
+    }
+  ]
+}

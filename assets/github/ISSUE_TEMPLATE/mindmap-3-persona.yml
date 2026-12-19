@@ -1,0 +1,100 @@
+name: "Mind map · Persona"
+description: "A person the product is for (or not for). The profile is drawn as a character on the map and exported for UI reviews, so make it specific."
+title: "Persona: "
+labels: ["mindmap", "mindmap:persona"]
+body:
+  - type: markdown
+    attributes:
+      value: "The issue title (after 'Persona: ') is the name. Make one for every kind of person in your research (at least two), plus one person you're NOT for. A UI reviewer will play this person, so be concrete: their device, their patience, where they are when they open the app."
+  - type: input
+    id: persona-id
+    attributes: { label: "Persona id", placeholder: "maya" }
+    validations: { required: true }
+  - type: input
+    id: archetype
+    attributes: { label: "Archetype", placeholder: "The Busy Plant Parent" }
+  - type: dropdown
+    id: tag
+    attributes: { label: "Who they are to us", options: ["Who we build for", "Also for", "The owner", "Who we're not for"], default: 0 }
+  - type: textarea
+    id: role
+    attributes: { label: "Who they are", description: "One short paragraph.", placeholder: "31, nurse on rotating shifts in Leeds. Fourteen plants, two windowsills, no fixed routine." }
+    validations: { required: true }
+  - type: input
+    id: facts
+    attributes: { label: "Facts", description: "age | where they live | work | home", placeholder: "31 | Leeds, UK | Nurse on rotating shifts | Lives with her partner and a cat" }
+  - type: input
+    id: quote
+    attributes: { label: "In their words", placeholder: "I love them. I just can't remember who drank on Sunday." }
+  - type: input
+    id: is-for
+    attributes: { label: "What the product is to them", placeholder: "A memory for her plants, so her days off stay hers." }
+  - type: input
+    id: device
+    attributes: { label: "Main device and screen", description: "device | screen size and input (the size a UI review should use)", placeholder: "iPhone 13 | 390×844, touch, one-handed" }
+  - type: input
+    id: comfort
+    attributes: { label: "Tech comfort", placeholder: "Confident user, not a tinkerer" }
+  - type: input
+    id: patience
+    attributes: { label: "Patience", placeholder: "Low: gives up after two confusing screens" }
+  - type: textarea
+    id: devices
+    attributes: { label: "Devices", description: "One per line." }
+  - type: textarea
+    id: apps
+    attributes: { label: "Apps they live in", description: "One per line." }
+  - type: textarea
+    id: graveyard
+    attributes: { label: "Apps they gave up on", description: "One per line, with why if known." }
+  - type: textarea
+    id: accessibility
+    attributes: { label: "Accessibility", description: "Vision, hearing, motor, attention, language; one per line.", placeholder: "Tired eyes after night shifts: needs easy-to-read text in dim light\nOften one-handed" }
+  - type: textarea
+    id: context
+    attributes: { label: "When and where they use it", description: "One per line: place, time, how long, what's around them." }
+  - type: textarea
+    id: goals
+    attributes: { label: "Goals", description: "One per line." }
+  - type: textarea
+    id: needs
+    attributes: { label: "What they need", description: "One per line." }
+  - type: textarea
+    id: frustrations
+    attributes: { label: "What gets in the way", description: "One per line." }
+  - type: textarea
+    id: fears
+    attributes: { label: "Fears and objections", description: "One per line." }
+  - type: textarea
+    id: habits
+    attributes: { label: "Habits", description: "One per line." }
+  - type: textarea
+    id: motivations
+    attributes: { label: "What drives them", description: "One per line." }
+  - type: textarea
+    id: personality
+    attributes: { label: "Personality", description: "One per line: scale | where they sit", placeholder: "Planner ↔ improviser | Improviser" }
+  - type: textarea
+    id: good-day
+    attributes: { label: "A good day", description: "What a good day with the product looks like, in a sentence or two." }
+  - type: textarea
+    id: jobs
+    attributes: { label: "Jobs", description: "What they do with the product, one per line: job | capability-id, capability-id", placeholder: "Water the right plant before a night shift | one-plant, done-tap" }
+  - type: textarea
+    id: lens
+    attributes: { label: "UI review lens", description: "3 or more yes/no questions a UI reviewer checks as this person, one per line.", placeholder: "Can Maya see today's plant within 3 seconds of opening?\nCan every main action be done one-handed?" }
+  - type: dropdown
+    id: hair
+    attributes: { label: "Hair", options: ["short", "bob", "long", "wavy", "receding", "none"], default: 0 }
+  - type: input
+    id: colours
+    attributes: { label: "Colours", description: "skin | hair | bubble (hex)", placeholder: "#e9b996 | #2b1d18 | #cfeedd" }
+  - type: input
+    id: extras
+    attributes: { label: "Extras", description: "Any of: glasses #hex, beard full|short, freckles, stripes #hex #hex, top #hex", placeholder: "glasses #333333, stripes #2f3d6b #ffffff" }
+  - type: dropdown
+    id: confidence
+    attributes: { label: "Based on", options: ["research", "assumptions to test"], default: 0 }
+  - type: input
+    id: source
+    attributes: { label: "Source", description: "Where this persona comes from: text | optional URL", placeholder: "Research notes, Jan 2027 | https://..." }

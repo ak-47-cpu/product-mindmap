@@ -1,0 +1,55 @@
+name: "Mind map · Product brief"
+description: "Once per product: what it is, where it's going, its areas and its look. The mind map's middle and its why card."
+title: "Mind map · Product brief"
+labels: ["mindmap", "mindmap:product"]
+body:
+  - type: markdown
+    attributes:
+      value: "One of these per product. Write it true, real, casual and friendly. Use the owner's approved words where they exist."
+  - type: input
+    id: name
+    attributes: { label: "Product name", placeholder: "Fernly" }
+    validations: { required: true }
+  - type: input
+    id: emoji
+    attributes: { label: "Emoji", description: "Shown next to the name in the toolbar.", placeholder: "🌿" }
+  - type: textarea
+    id: description
+    attributes: { label: "Two-sentence description", description: "What it is, who it's for, and how it's different.", placeholder: "Fernly is a plant-care app for people who love plants but forget them. Snap a photo, and it tells you what each plant needs this week." }
+    validations: { required: true }
+  - type: input
+    id: vision
+    attributes: { label: "Vision (lead line)", description: "The world you want. No product name.", placeholder: "A world where every plant on a windowsill gets to grow old." }
+    validations: { required: true }
+  - type: textarea
+    id: vision-support
+    attributes: { label: "Vision (up to two supporting lines)", placeholder: "Nobody has to remember what each one needs.\nNobody feels guilty about a droopy leaf." }
+  - type: input
+    id: mission
+    attributes: { label: "Mission", description: "What the product does every day.", placeholder: "Learn each plant from a photo, and tell you the one thing it needs today." }
+    validations: { required: true }
+  - type: textarea
+    id: promises
+    attributes: { label: "Promises", description: "Up to five, one per line: Title | text", placeholder: "Snap and done | One photo adds a plant. No forms, no Latin names.\nOne thing today | Open it and see the one plant that needs you, and why." }
+  - type: input
+    id: never
+    attributes: { label: "What we'll never do", placeholder: "No streaks, no guilt, no selling your photos." }
+  - type: input
+    id: honest
+    attributes: { label: "Honest note", placeholder: "Some of this is still being built. The map shows how far each piece has got." }
+  - type: textarea
+    id: areas
+    attributes: { label: "Areas", description: "As many as the product has (5 or more), in the order a user meets them (they run clockwise). One per line: id | Name | purpose | colour (optional #hex)", placeholder: "add | Add plants | Get every plant in, in seconds\ncare | Care | Know what each plant needs, today | #7bd389" }
+    validations: { required: true }
+  - type: textarea
+    id: connections
+    attributes: { label: "Connections between areas", description: "One per line: from-id -> to-id | short label | why", placeholder: "add -> care | Known on arrival | A plant added by photo already has a care plan." }
+  - type: dropdown
+    id: preset
+    attributes: { label: "Colour theme", options: ["marshmallow", "sorbet", "meadow", "lagoon", "lavender"], default: 0 }
+  - type: dropdown
+    id: intensity
+    attributes: { label: "Pastel depth", options: ["medium", "soft", "bold"], default: 0 }
+  - type: input
+    id: fonts
+    attributes: { label: "Fonts (optional)", description: "display | body | Google Fonts CSS URL", placeholder: "Fredoka | Quicksand | https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Quicksand:wght@500;700&display=swap" }

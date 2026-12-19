@@ -1,0 +1,12 @@
+{
+  "name": "product-mindmap",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Claude Code skill: a soft, pastel, pannable mind map of a product, fed from GitHub issues and refreshed on every release.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "selftest": "bash scripts/selftest.sh"
+  }
+}

@@ -1,0 +1,66 @@
+name: "Mind map · Capability"
+description: "One thing the product can (or may) do, in the user's words, linked to the tickets that build it."
+title: "Capability: "
+labels: ["mindmap", "mindmap:capability"]
+body:
+  - type: markdown
+    attributes:
+      value: "The issue title (after 'Capability: ') is the capability's name, as a user would say it. Its status comes from the linked tickets: closed = built, open = planned, label `tested` = tested."
+  - type: input
+    id: cap-id
+    attributes: { label: "Capability id", description: "Short, lowercase, unique. Journeys, personas and reviews point at it.", placeholder: "one-plant" }
+    validations: { required: true }
+  - type: input
+    id: area
+    attributes: { label: "Area id", description: "One of the ids in the product brief's Areas.", placeholder: "care" }
+    validations: { required: true }
+  - type: input
+    id: group
+    attributes: { label: "Group", description: "Something a person would recognise as one place or one job. Nest with ›, as deep as you like.", placeholder: "Snap it › One plant" }
+    validations: { required: true }
+  - type: dropdown
+    id: status
+    attributes: { label: "Status", description: "Auto reads the linked tickets. Pick by hand only if there are none.", options: ["auto (from tickets)", "built", "next", "idea"], default: 0 }
+  - type: textarea
+    id: description
+    attributes: { label: "Description", description: "One sentence.", placeholder: "Today shows the single plant most in need, and the reason." }
+    validations: { required: true }
+  - type: textarea
+    id: story
+    attributes: { label: "Story (in the user's words)", placeholder: "It says 'Water the monstera: the soil's been dry since Tuesday.' I water it. Done." }
+  - type: textarea
+    id: tickets
+    attributes: { label: "Tickets", description: "The feature issues that build it, one per line: #123, an issue URL, or 'title | status | tested' for work tracked elsewhere.", placeholder: "#41\n#42\nSay why | built | tested" }
+  - type: textarea
+    id: designs
+    attributes: { label: "Designs", description: "One per line: label | URL", placeholder: "Today, round 2 | https://www.figma.com/..." }
+  - type: input
+    id: image
+    attributes: { label: "Screenshot URL", description: "Shown under 'How it looks'." }
+  - type: textarea
+    id: acceptance
+    attributes: { label: "Done when", description: "One per line: what must be true for it to count as working." }
+  - type: textarea
+    id: edge-cases
+    attributes: { label: "Edge cases", description: "One per line." }
+  - type: textarea
+    id: metrics
+    attributes: { label: "How we'll know it works", description: "One per line: the signal or number." }
+  - type: input
+    id: platforms
+    attributes: { label: "Platforms", description: "Comma-separated.", placeholder: "iPhone, Android, Web" }
+  - type: input
+    id: depends-on
+    attributes: { label: "Depends on", description: "Comma-separated capability ids.", placeholder: "rooms, season-water" }
+  - type: textarea
+    id: risks
+    attributes: { label: "Risks", description: "One per line." }
+  - type: textarea
+    id: questions
+    attributes: { label: "Open questions", description: "One per line." }
+  - type: textarea
+    id: notes
+    attributes: { label: "Notes" }
+  - type: input
+    id: owner
+    attributes: { label: "Owner", placeholder: "Who looks after it" }

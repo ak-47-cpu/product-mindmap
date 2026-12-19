@@ -1,0 +1,15 @@
+name: "Mind map · Journey"
+description: "An everyday path through the product, step by step."
+title: "Journey: "
+labels: ["mindmap", "mindmap:journey"]
+body:
+  - type: markdown
+    attributes:
+      value: "The issue title (after 'Journey: ') is the journey's name. As many steps as the path has, each a small story that names the capabilities it uses."
+  - type: input
+    id: summary
+    attributes: { label: "Summary", placeholder: "One plant, one minute, nothing to remember." }
+  - type: textarea
+    id: steps
+    attributes: { label: "Steps", description: "One per line: step title | story | capability-id, capability-id", placeholder: "See today's plant | The monstera needs water, because the soil's been dry since Tuesday. | one-plant\nDone | One tap, and the rest wait quietly. | done-tap" }
+    validations: { required: true }

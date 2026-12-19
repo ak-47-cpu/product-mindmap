@@ -1,0 +1,79 @@
+# Keeps the product mind map current: rebuilds it on every release and whenever an issue changes (an intake form filed,
+# a ticket closed, a "tested" label added), publishes it to GitHub Pages, and, if a Claude token is set, updates the
+# claude.ai artifact too. Installed by product-mindmap's setup-github.sh; settings live in mindmap.config.json.
+name: Mind map
+on:
+  release:
+    types: [published]
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, deleted]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: read
+  pages: write
+  id-token: write
+concurrency:
+  group: mindmap
+  cancel-in-progress: true
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    outputs:
+      pages: ${{ steps.cfg.outputs.pages }}
+    env:
+      HAS_CLAUDE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Rebuild the map from the issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node .mindmap/scripts/refresh.mjs mindmap.config.json
+          echo "COMMIT=$(jq -r '.commit // "releases"' mindmap.config.json)" >> "$GITHUB_ENV"
+      - id: cfg
+        run: echo "pages=$(jq -r '.pages // false' mindmap.config.json)" >> "$GITHUB_OUTPUT"
+      - name: Commit the refreshed map and persona profiles
+        # "commit" in mindmap.config.json: "releases" (default), "always", or "never".
+        if: (github.event_name == 'release' || github.event_name == 'workflow_dispatch' || env.COMMIT == 'always') && env.COMMIT != 'never'
+        continue-on-error: true
+        run: |
+          git config user.name "mindmap-bot"
+          git config user.email "mindmap-bot@users.noreply.github.com"
+          git add -A "$(jq -r .map mindmap.config.json)" "$(jq -r .out mindmap.config.json)" $(jq -r '.personasDir // empty' mindmap.config.json)
+          git diff --cached --quiet || { git commit -m "Refresh the mind map (${{ github.event_name }})" && git push; }
+      - name: Stage the page for GitHub Pages
+        if: steps.cfg.outputs.pages == 'true'
+        run: |
+          mkdir -p _site
+          cp "$(jq -r .out mindmap.config.json)" _site/index.html
+          d="$(jq -r '.personasDir // empty' mindmap.config.json)"; [ -n "$d" ] && cp -r "$d" _site/personas || true
+      - uses: actions/configure-pages@v5
+        if: steps.cfg.outputs.pages == 'true'
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.cfg.outputs.pages == 'true'
+        with:
+          path: _site
+      - name: Update the claude.ai artifact (when a Claude token is set)
+        if: env.HAS_CLAUDE == 'true' && (github.event_name == 'release' || github.event_name == 'workflow_dispatch')
+        continue-on-error: true
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          a="$(jq -r '.artifact // empty' mindmap.config.json)"
+          [ -n "$a" ] && bash .mindmap/scripts/publish.sh "$(jq -r .out mindmap.config.json)" "$a" || echo "No artifact in mindmap.config.json."
+  pages:
+    needs: refresh
+    if: needs.refresh.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
