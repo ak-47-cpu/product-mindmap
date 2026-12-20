@@ -2,6 +2,8 @@
 
 A [Claude Code](https://claude.com/claude-code) skill that turns a product into **one huge, soft, pastel mind map**: what it does, what's next, what it might do, who it's for, and how far each piece has got. It's built from your GitHub issues, and it refreshes itself on every release.
 
+[Open the interactive Fernly demo](https://ak-47-cpu.github.io/product-mindmap/)
+
 ![A product mind map in the meadow theme](docs/screenshots/meadow.jpg)
 
 ## What you get
@@ -75,4 +77,4 @@ bash scripts/publish.sh my-map.html [artifact URL]                       # publi
 - **GitHub Pages** works on public repos, and on private repos only with a paid plan. Setup detects which applies.
 - **Publishing to claude.ai** runs Claude Code headless with `CLAUDE_CODE_ARTIFACT=1`, the switch that turns its Artifact tool on outside VS Code and Desktop. It's undocumented and may change; the page always builds locally either way.
 - **Tests.** Run `npm test` (no dependencies) and `bash scripts/selftest.sh`.
-- **License:** not chosen yet. Add one before sharing publicly.
+- **License:** [MIT](LICENSE).
