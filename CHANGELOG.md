@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 (2026-12-20)
+
+- Published the skill on GitHub under the MIT license.
+- Added a live Fernly demo that GitHub Pages rebuilds from the sample map.
+- Added a quick start for installing the skill and building your first map.
+
 ## 1.0.0 (2026-12-19)
 
 First mature release.

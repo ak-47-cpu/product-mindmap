@@ -26,10 +26,16 @@ A [Claude Code](https://claude.com/claude-code) skill that turns a product into 
 
 ## Install
 
-Copy or clone this folder into a skills directory:
+From your project directory, install the skill and build the Fernly sample:
 
-- **Just for you, in every project:** `~/.claude/skills/product-mindmap/`
-- **For a team, in one repo:** `<repo>/.claude/skills/product-mindmap/`
+```bash
+mkdir -p .claude/skills
+git clone --branch v1.0.1 --depth 1 https://github.com/ak-47-cpu/product-mindmap.git .claude/skills/product-mindmap
+skill_dir=.claude/skills/product-mindmap
+node "$skill_dir/scripts/build.mjs" "$skill_dir/examples/fernly.map.json" fernly.html --personas-dir fernly-personas
+```
+
+Open `fernly.html` in your browser. Use `~/.claude/skills/product-mindmap/` as the installation directory if you want the skill available in all your projects.
 
 Requirements:
 - **Node 18+.**
