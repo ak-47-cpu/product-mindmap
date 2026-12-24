@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 (2026-12-24)
+
+- A detail card's Design check agrees with the progress bar: `"designed": true` counts, not only a design link.
+
 ## 1.4.0 (2026-12-24)
 
 - **Drawn illustrations.** A product can supply its own drawing script and styles (`illustrator`); a capability's `illustration` data is drawn under **How it looks**. MonkeyDo uses it for its Soft Clay screens.

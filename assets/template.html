@@ -520,7 +520,7 @@ function checks(o){const feat=o.refs.filter(r=>!/^(Bug|Polish)\b/.test(r.t)),bui
   row(o.tested?"yes":"no","Tested",o.tested?`${o.tested} ticket${o.tested>1?"s":""} tested`:"not tested yet"),
   row(ux.length?"yes":"no","UX review",ux.length?`${ux.length}, latest ${REV[ux[ux.length-1]].date}`:"none names it"),
   row(pe.length?"yes":"no","Persona try-out",pe.length?`${pe.length}, latest ${REV[pe[pe.length-1]].date}`:"no persona tried it"),
-  row(o.designs.length?"yes":o.lvl>=3?"part":"no","Design",o.designs.length?`${o.designs.length} design file${o.designs.length>1?"s":""}`:o.lvl>=3?"built without a design file":"no design yet"),
+  row(o.dz?"yes":o.lvl>=3?"part":"no","Design",o.designs.length?`${o.designs.length} design file${o.designs.length>1?"s":""}`:o.dz?"designed":o.lvl>=3?"built without a design":"no design yet"),
   row(o.on.length?"yes":"no","On a journey",o.on.length?`${o.on.length} step${o.on.length>1?"s":""}`:"on no journey yet")].join("")}
 const okUrl=u=>typeof u==="string"&&/^(https?:\/\/|mailto:)/i.test(u);
 const linkOpen=(url,cls="li")=>okUrl(url)?`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">`:`<span class="${cls}">`;
