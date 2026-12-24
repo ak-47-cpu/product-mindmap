@@ -6,6 +6,7 @@ A [Claude Code](https://claude.com/claude-code) skill that turns a product into 
 
 ## What you get
 
+- **An overview from your existing material.** It shows a documented journey, the people and purpose, and a SWOT when the map data includes research. It reuses the same colours and profiles as the detail map, with no images or layout work required.
 - **One self-contained HTML page.** Pan, zoom and pinch. Open the map level by level (areas › groups › capabilities › details), or switch to **By journey**.
 - **The product in the middle**, with areas running clockwise around it, groups nested as deep as you like, and detail cards. Each card holds the story, done when, edge cases, metrics, risks, tickets, reviews and screenshots.
 - **A six-step ladder** on every capability: idea → planned → partly built → built → tested → validated, worked out from your tickets, tests and reviews.
@@ -24,10 +25,10 @@ A [Claude Code](https://claude.com/claude-code) skill that turns a product into 
 
 ## Install
 
-Copy or clone this folder into a skills directory:
+Unzip the shareable bundle and place the entire `product-mindmap` folder in your agent's skills directory. The builder runs with Node.js 18 or later. Playwright is optional for browser screenshots.
 
-- **Just for you, in every project:** `~/.claude/skills/product-mindmap/`
-- **For a team, in one repo:** `<repo>/.claude/skills/product-mindmap/`
+- **Codex:** `~/.agents/skills/product-mindmap/` or `<repo>/.agents/skills/product-mindmap/`
+- **Claude Code:** `~/.claude/skills/product-mindmap/` or `<repo>/.claude/skills/product-mindmap/`
 
 Requirements:
 - **Node 18+.**
@@ -37,9 +38,10 @@ Requirements:
 
 ## Use it
 
-Ask Claude in any project:
+Invoke `$product-mindmap` with a project folder or existing brief, map, or research files. Example requests:
 
-- "Make a mind map of this product." Claude checks the prerequisites, gathers the product from your docs and tickets, builds the page and shows it to you.
+- "Make an overview and mind map from these product files." The skill reads the files, builds the overview and map together, and shows the result.
+- "Add a SWOT and rank the strongest alternatives for the main user journey." The skill uses the project's current research, explains the criteria and weights, and labels any planned target separately.
 - "Set up the mind map intake for owner/repo." This installs five GitHub issue forms (product brief, capability, persona, journey, review), labels, and a workflow, then turns your issues into the map.
 - "Give me Maya's profile for a UI review." You get the persona's file, ready for a reviewer to play.
 
@@ -55,6 +57,7 @@ bash scripts/publish.sh my-map.html [artifact URL]                       # publi
 ```
 
 `examples/fernly.map.json` is a complete sample product (an invented plant-care app), and `examples/intake/` holds the same product as GitHub issues and as markdown.
+Run the self-test to build that sample with and without the fictional strategy fixture.
 
 ## Docs
 

@@ -13,6 +13,8 @@ for p in marshmallow sorbet meadow lagoon lavender night; do
   node "$here/scripts/build.mjs" "$out/$p.map.json" "$out/$p.html" >/dev/null && echo "theme $p: built"
 done
 node "$here/scripts/from-issues.mjs" --file "$here/examples/intake/issues.json" --out "$out/intake.map.json" >/dev/null && node "$here/scripts/build.mjs" "$out/intake.map.json" "$out/intake.html" >/dev/null && echo "intake (issues): built"
+node "$here/scripts/from-issues.mjs" --file "$here/examples/intake/issues.json" --base "$here/examples/fernly-strategy.json" --out "$out/fernly-strategy.map.json" >/dev/null
+node "$here/scripts/build.mjs" "$out/fernly-strategy.map.json" "$out/fernly-strategy.html" >/dev/null && echo "intake with strategy: built"
 node "$here/scripts/from-issues.mjs" --dir "$here/examples/intake/markdown" --file "$here/examples/intake/issues.json" --out "$out/md.map.json" >/dev/null && echo "intake (markdown): converted"
 if node "$here/scripts/shoot.mjs" "$out/fernly.html" "$out" && node "$here/scripts/shoot.mjs" "$out/night.html" "$out"; then echo "browser: no script errors"
 else code=$?; [[ $code == 3 ]] && echo "browser: skipped (Playwright isn't installed here)" || { echo "browser: errors (see above)"; exit 1; }; fi

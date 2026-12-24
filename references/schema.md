@@ -1,6 +1,6 @@
 # Map JSON schema
 
-One file per product. Only `product.name` and `areas` are required; every other section appears on the page only when it's present. `examples/fernly.map.json` uses every field.
+One file per product. Only `product.name` and `areas` are required. The overview comes from these existing fields. It opens with the first non-empty journey, or shows product areas when no journey is recorded. It reuses the first three target personas and the existing Why text.
 
 ```jsonc
 {
@@ -65,14 +65,30 @@ One file per product. Only `product.name` and `areas` are required; every other 
     "description": "Two sentences: what it is, for whom, and how it's different.",
     "vision": ["Lead line.", "Supporting line.", "Supporting line."],
     "mission": "What we do every day.",
+    "achievement": "An outcome from the project brief, when one is given.",
     "promises": [{ "title": "Snap and done", "text": "One photo adds a plant." }],
     "never": "No streaks, no guilt…",
     "honest": "Some of this is still being built…"
   },
 
+  "strategy": {
+    "strengths": [{ "title": "A documented strength", "text": "What the research found", "sources": ["study"] }],
+    "weaknesses": [ ... ],
+    "opportunities": [ ... ],
+    "threats": [ ... ],
+    "advantagesTitle": "Planned competitive advantages",
+    "advantages": [{ "title": "A reason to choose this product", "text": "What the evidence supports", "sources": ["study"] }],
+    "sources": { "study": ["Research source", "https://…"] },
+    "evidence": "What the research covered and what remains unproven."
+  },
+
   "underTheHood": [{ "title": "Nightly photo backup", "status": "built", "url": "https://…" }]
 }
 ```
+
+Record `strategy` only when the project has strategy or market research. List the findings that exist. Omit missing quadrants or advantages. The builder skips missing or non-web source links.
+
+When existing research supports a ranking, `strategy.comparison` accepts a `title`, a `scenario`, and `criteria`. Each criterion has a `title`, an integer `weight` from 1 to 5, and three short `levels` descriptions for scores 0, 1 and 2. Each entry in `products` has a `name`, short `bestFor` label, `sources` as pairs of label and URL, and `cells` in criterion order. Each cell has `text` and `points` of 0, 1, 2 or `null` for unscored. Optional `target` cells show the planned product separately from released ranks. Base criteria on the documented scenario and explain material limits in `notes`. The builder calculates the weighted ranking and ties. With no scored evidence, the ranking panel is omitted.
 
 ## How the ladder step is worked out
 

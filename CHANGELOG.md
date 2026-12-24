@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.2.0 (2026-12-20)
+
+- Package the overview, map, SWOT, and scored comparison together for reuse across products.
+- Document how to select competitors, score the same workflow for each one, and distinguish released capabilities from proposed advantages.
+- Validate the comparison before building and include a fictional strategy example with ties and unscored evidence.
+- Recognize the build command when the skill is installed under a symlinked directory.
+
+## 1.1.0 (2026-12-20)
+
+- Build a visual overview from the existing map data. The walkthrough, people, and Why section need no new configuration or images.
+- Open the corresponding journey step or profile in the map and resume reading on return.
+- Render a SWOT and competitive advantages when the source contains strategy findings.
+- Rank sourced workflows against scenario-specific criteria, with planned targets separate from released products.
+
+## 1.0.1 (2026-12-20)
+
+- A persona marked `"confidence": "assumed"` now says "An invented persona, not a real person." under its source and in its exported profile, instead of calling every persona a research persona.
+- Exported persona profiles end with exactly one newline, so end-of-file checks pass.
+- The personas README mentions Persona issues only as an intake option.
+- `publish.sh` can publish big maps: the headless run may split a file whose data line is too long to read in one go.
+
 ## 1.0.0 (2026-12-19)
 
 First mature release.

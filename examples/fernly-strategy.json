@@ -1,0 +1,59 @@
+{
+  "strategy": {
+    "strengths": [
+      { "title": "Existing care guidance", "text": "The example app already lists what each plant needs today." }
+    ],
+    "weaknesses": [
+      { "title": "Guest handoff is planned", "text": "The handoff described in the target row belongs to the proposed release." }
+    ],
+    "opportunities": [
+      { "title": "Share care while away", "text": "The example user needs a temporary plant sitter who may be unfamiliar with the collection." }
+    ],
+    "threats": [
+      { "title": "A shared note may be enough", "text": "An existing notes app can already give a sitter a checklist." }
+    ],
+    "advantages": [
+      { "title": "A care plan the sitter can open immediately", "text": "The planned handoff combines a browser link with the plant’s existing care instructions." }
+    ],
+    "evidence": "Fictional sample data for demonstrating the figure. It contains no market findings.",
+    "comparison": {
+      "title": "Leaving a plant with a sitter",
+      "scenario": "Maya is away for a week. The sitter needs one clear list of what to water and when.",
+      "criteria": [
+        { "title": "Guest access", "weight": 2, "levels": ["Account required", "Share a copy", "Open a guest link"] },
+        { "title": "Care instructions", "weight": 1, "levels": ["No instructions", "Write your own", "Existing care plan"] }
+      ],
+      "target": [
+        { "points": 2, "text": "Planned browser link for the sitter." },
+        { "points": 2, "text": "The link would include the existing plant care plan." }
+      ],
+      "products": [
+        {
+          "name": "Example shared checklist",
+          "bestFor": "Writing your own plan",
+          "cells": [
+            { "points": 2, "text": "The fictional checklist opens by link." },
+            { "points": 1, "text": "Maya writes each instruction." }
+          ]
+        },
+        {
+          "name": "Example shared note",
+          "bestFor": "Sharing a quick note",
+          "cells": [
+            { "points": 2, "text": "The fictional note opens by link." },
+            { "points": 1, "text": "Maya writes the care notes." }
+          ]
+        },
+        {
+          "name": "Example care app",
+          "bestFor": "Reusing a care plan",
+          "cells": [
+            { "points": null, "text": "The fictional example does not establish guest access." },
+            { "points": 2, "text": "It keeps a care plan in the app." }
+          ]
+        }
+      ],
+      "notes": "All competing workflows and scores in this example are fictional."
+    }
+  }
+}

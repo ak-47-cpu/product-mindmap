@@ -9,9 +9,12 @@
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { renderOverview, startOverview } from "./overview.mjs"
+import { comparisonErrors } from "./competition.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const TEMPLATE = path.join(HERE, "../assets/template.html")
+const OVERVIEW_CSS = path.join(HERE, "../assets/overview.css")
 export const VERSION = (() => { try { return fs.readFileSync(path.join(HERE, "../VERSION"), "utf8").trim() } catch { return "dev" } })()
 
 // ---------- defaults ----------
@@ -189,6 +192,7 @@ export function check(map) {
   if (map.why && map.why.vision !== undefined && !Array.isArray(map.why.vision)) errors.push("why.vision must be a list of one to three lines.")
   if (map.why && !(map.why.vision ?? []).length) warnings.push("why has no vision line yet.")
   if (map.options?.startLevel && ![1, 2, 3, 4].includes(map.options.startLevel)) errors.push("options.startLevel must be 1, 2, 3 or 4.")
+  errors.push(...comparisonErrors((map.strategy ?? map.overview?.strategy)?.comparison))
   return { errors, warnings }
 }
 
@@ -259,7 +263,7 @@ export function pageData(map) {
     options: deepMerge(OPTIONS, map.options ?? {}),
     ladder: ladder.map((s) => [s.label, s.meaning]),
     areas: map.areas.map((a, ai) => ({
-      name: a.name, q: a.purpose ?? "", color: a.color ?? P.areas[ai % P.areas.length],
+      id: a.id, name: a.name, q: a.purpose ?? "", color: a.color ?? P.areas[ai % P.areas.length],
       groups: a.groups.map(function group(g) { return {
         name: g.name, groups: (g.groups ?? []).map(group),
         items: (g.capabilities ?? []).map((c) => {
@@ -284,7 +288,7 @@ export function pageData(map) {
       archetype: p.archetype ?? "", jobs: (p.jobs ?? []).map((j) => ({ job: j.job, caps: j.capabilities ?? [] })),
       reviews: reviews.flatMap((r, i) => (r.kind === "persona" && r.persona === p.id ? [i] : [])),
     })),
-    why: map.why ? { description: "", promises: [], never: "", honest: "", mission: "", ...map.why, vision: map.why.vision ?? [] } : null,
+    why: map.why ? { description: "", promises: [], never: "", honest: "", mission: "", tagline: map.overview?.title ?? "", ...map.why, vision: map.why.vision ?? [] } : null,
   }
 }
 
@@ -316,7 +320,7 @@ export function personaMarkdown(p, map) {
   const play = p.anti
     ? `${name} is who ${map.product.name} is **not** for. Play ${name} to check the product stays simple: what ${name} misses is a list of things we chose to leave out, not a backlog.`
     : `Become ${name} for the whole review. Use ${name}'s device and screen${t.viewport ? ` (${t.viewport}${t.primaryDevice ? `, ${t.primaryDevice}` : ""})` : ""}, ${name}'s patience${p.patience ? ` (${p.patience})` : ""} and the context below. Do each job in ${name}'s own words, tapping what looks right, without hunting for hidden controls. Count the taps per job. When something would make ${name} give up, stop that job and say where and why. Check every item in the lens. Report in ${name}'s voice.`
-  return `# ${name}${p.archetype ? `, ${p.archetype}` : ""}\n\n${p.quote ? `> "${p.quote}"\n\n` : ""}**${map.product.name} · ${p.tag || "Persona"}.**${p.confidence ? ` Based on ${p.confidence === "research" ? "research" : "assumptions still to test"}.` : ""}${p.source ? ` Source: ${p.sourceUrl ? `[${p.source}](${p.sourceUrl})` : p.source}.` : ""} A research persona, not a real person.\n\n`
+  return `# ${name}${p.archetype ? `, ${p.archetype}` : ""}\n\n${p.quote ? `> "${p.quote}"\n\n` : ""}**${map.product.name} · ${p.tag || "Persona"}.**${p.confidence ? ` Based on ${p.confidence === "research" ? "research" : "assumptions still to test"}.` : ""}${p.source ? ` Source: ${p.sourceUrl ? `[${p.source}](${p.sourceUrl})` : p.source}.` : ""} ${p.confidence === "assumed" ? "An invented persona" : "A research persona"}, not a real person.\n\n`
     + `## How to play ${name} in a UI review\n\n${play}\n\n`
     + `## Who ${name} is\n\n${p.role ?? ""}\n\n${facts.length ? `| | |\n| --- | --- |\n${facts.map(([k, v]) => `| ${k} | ${v} |`).join("\n")}\n\n` : ""}`
     + (p.isFor ? `## What ${map.product.name} is to ${name}\n\n${p.isFor}\n\n` : "")
@@ -331,24 +335,42 @@ export function personaMarkdown(p, map) {
 export function writePersonas(map, dir) {
   fs.mkdirSync(dir, { recursive: true })
   const P = map.personas ?? []
-  for (const p of P) fs.writeFileSync(path.join(dir, `${p.id}.md`), personaMarkdown(p, map))
-  fs.writeFileSync(path.join(dir, "README.md"), `# ${map.product.name} personas\n\nGenerated from the mind map's JSON by product-mindmap ${VERSION}. Edit the JSON (or the Persona issues), not these files.\n\nFor a UI review, give the reviewer one profile and the screens to judge. They play that person, do the jobs, check the lens, and report in that voice.\n\n${P.map((p) => `- [${p.name}](${p.id}.md): ${p.archetype ?? ""}${p.tag ? ` (${p.tag})` : ""}`).join("\n")}\n`)
+  for (const p of P) fs.writeFileSync(path.join(dir, `${p.id}.md`), personaMarkdown(p, map).trimEnd() + "\n")
+  fs.writeFileSync(path.join(dir, "README.md"), `# ${map.product.name} personas\n\nGenerated from the mind map's JSON by product-mindmap ${VERSION}. Edit the map JSON (or its Persona intake issues, if you use the intake), not these files.\n\nFor a UI review, give the reviewer one profile and the screens to judge. They play that person, do the jobs, check the lens, and report in that voice.\n\n${P.map((p) => `- [${p.name}](${p.id}.md): ${p.archetype ?? ""}${p.tag ? ` (${p.tag})` : ""}`).join("\n")}\n`)
   return P.length
 }
 
 const inlineJson = (value) => JSON.stringify(value).replace(/\uFFFD/g, "\\ufffd").replace(/</g, "\\u003c")
 const escHtml = (s) => String(s).replace(/[&<>"\uFFFD]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "\uFFFD": "&#xFFFD;" })[c])
 
-export function renderPage(map) {
+export function renderPage(map, { overview = true } = {}) {
   const tpl = fs.readFileSync(TEMPLATE, "utf8")
   const { css, fontsUrl } = themeCss(map)
   const title = map.product.title ?? `${map.product.name} · Mind map`
-  return tpl.replace("<title>/*TITLE*/</title>", () => `<title>${escHtml(title)}</title>\n<meta name="generator" content="product-mindmap ${VERSION}">`).replace("/*FONTS_URL*/", () => escHtml(fontsUrl))
-    .replace("/*THEME*/", () => css.replace(/</g, "")).replace("/*DATA*/", () => inlineJson(pageData(map)))
+  const data = pageData(map)
+  const startMap = 'openTo(LEVEL);if(OPT.openWhy)OPEN.add("why");render({start:true,instant:true});\ndocument.fonts?.ready.then(()=>render({start:true,instant:true}));'
+  const overviewHtml = overview
+    ? `<style>${fs.readFileSync(OVERVIEW_CSS, "utf8")}</style>\n${renderOverview(data, map.strategy ?? map.overview?.strategy, escHtml, safeUrl)}`
+    : ""
+  const slots = {
+    TITLE: `<title>${escHtml(title)}</title>\n<meta name="generator" content="product-mindmap ${VERSION}">`,
+    FONTS_URL: escHtml(fontsUrl),
+    THEME: css.replace(/</g, ""),
+    DATA: inlineJson(data),
+    OVERVIEW: overviewHtml,
+    MAP_OPEN: overview ? '<div id="mindmap-canvas" role="region" aria-label="Product mind map" hidden>' : "",
+    MAP_CLOSE: overview ? "</div>" : "",
+    START_VIEW: overview ? `(${startOverview})();` : startMap,
+  }
+  const page = tpl.replace(/\/\*(FONTS_URL|THEME|DATA|START_VIEW)\*\/|<!--(TITLE|OVERVIEW|MAP_OPEN|MAP_CLOSE)-->/g,
+    (_, code, markup) => slots[code ?? markup])
+  return overview
+    ? `<!doctype html>\n<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n${page}</html>\n`
+    : page
 }
 
 // ---------- cli ----------
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2)
   if (args[0] === "--presets") {
     for (const [k, p] of Object.entries(PRESETS)) console.log(`${k.padEnd(12)} bg ${p.bg} · accent ${p.accent} · areas ${p.areas.slice(0, 4).join(" ")}`)
