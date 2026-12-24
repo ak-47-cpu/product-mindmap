@@ -1,6 +1,6 @@
 ---
 name: product-mindmap
-description: Build a soft, pastel, pannable mind map of a product as one self-contained HTML page. It shows areas, nested groups, capabilities and detail cards, user journeys, persona characters with full UI-review profiles, a "why" card (vision, mission, promises), and a six-step ladder from idea to validated, with themes and options. It can be fed from GitHub issue forms, and it exports persona profiles for UI reviews. It shows its own gaps, and it refreshes itself on every release. Use when asked for a product, capability, feature or user-journey mind map, for personas to use in a UI review, to set up its intake, prerequisites or release refresh, or to update, restyle or republish one.
+description: Build a soft, pastel, pannable mind map of a product as one self-contained HTML page. It shows areas, nested groups, capabilities and detail cards, user journeys, persona characters with full UI-review profiles, a "why" card (vision, mission, promises), a six-step ladder from idea to validated, and a progress bar per version (MVP, v1, …) that counts a feature done only once it's designed, built, tested and validated, with themes and options. It can be fed from GitHub issue forms, and it exports persona profiles for UI reviews. It shows its own gaps, and it refreshes itself on every release. Use when asked for a product, capability, feature or user-journey mind map, for personas to use in a UI review, to set up its intake, prerequisites or release refresh, or to update, restyle or republish one.
 ---
 
 # Product mind map
@@ -45,6 +45,7 @@ When the product changes, update the source (close tickets, add `tested`, file a
 ## Notes
 
 - **The voice everywhere is true, real, casual and friendly.** Use the owner's approved wording word for word.
+- **Versions:** progress is always shown against one version. Default `MVP` (everything on the map) and `v1`. Add more under `versions`, and give capabilities a `version` (references/schema.md, "Versions and progress").
 - **`options.comments: true`** adds a comments panel that only works on claude.ai artifacts.
 - **The page is self-contained** apart from Google Fonts, so any static host works too.
 - **Changing the skill itself?** Run `npm test` and `bash scripts/selftest.sh` (from a folder where Playwright resolves, for screenshots) before sharing it. The version is in `VERSION`; note changes in `CHANGELOG.md`.

@@ -112,6 +112,29 @@ export function ladderLevel(cap) {
   if (base === 3 && testedCount(cap) > 0) return cap.hasReviews ? 5 : 4
   return base
 }
+// ---------- versions and progress ----------
+// Every map is planned in versions. With none listed it has two: everything on it is the MVP, and "v1" is there to move things into.
+export const DEFAULT_VERSIONS = ["MVP", "v1"]
+export const versionsOf = (map) => (Array.isArray(map.versions) && map.versions.length ? map.versions : DEFAULT_VERSIONS).map((v) => (typeof v === "string" ? { name: v } : { name: v?.name, note: v?.note }))
+export const versionOf = (cap, map) => cap.version ?? versionsOf(map)[0].name
+/** Designed: a design file is linked, or `designed: true` says the design was done somewhere without a link. */
+export const isDesigned = (cap) => cap.designed === true || (cap.designs ?? []).some((d) => safeUrl(d.url))
+const hasReviews = (cap, map) => (map.reviews ?? []).some((r) => (r.capabilities ?? []).includes(cap.id))
+/** A capability is done only when it is designed, built, tested and validated, all four. */
+export function stagesOf(cap, map) {
+  const lvl = ladderLevel({ ...cap, hasReviews: hasReviews(cap, map) })
+  const s = { designed: isDesigned(cap), built: lvl >= 3, tested: lvl >= 4, validated: lvl >= 5 }
+  return { ...s, done: s.designed && s.built && s.tested && s.validated }
+}
+/** Progress per version: how many capabilities pass each stage, and how many are done. */
+export function progress(map) {
+  const caps = allCaps(map)
+  return versionsOf(map).map(({ name }) => {
+    const st = caps.filter((c) => versionOf(c, map) === name).map((c) => stagesOf(c, map))
+    const n = (k) => st.filter((x) => x[k]).length
+    return { name, total: st.length, designed: n("designed"), built: n("built"), tested: n("tested"), validated: n("validated"), done: n("done"), pct: st.length ? Math.round((100 * n("done")) / st.length) : 0 }
+  })
+}
 const testedCount = (cap) => cap.tested ?? (cap.tickets ?? []).filter((t) => t.tested).length
 /** Groups nest: every group may hold capabilities and further groups. */
 export const groupsDeep = (groups = []) => groups.flatMap((g) => [g, ...groupsDeep(g.groups)])
@@ -146,6 +169,12 @@ export function check(map) {
   const walkColors = (o, where) => { for (const [k, v] of Object.entries(o ?? {})) { if (typeof v === "string" && v.startsWith("#") && !HEX.test(v)) errors.push(`${where}.${k}: "${v}" must be a 6-digit hex colour.`); else if (Array.isArray(v)) v.forEach((c, i) => typeof c === "string" && c.startsWith("#") && !HEX.test(c) && errors.push(`${where}.${k}[${i}]: "${c}" must be a 6-digit hex colour.`)); else if (isObj(v)) walkColors(v, `${where}.${k}`) } }
   walkColors(theme.colors, "theme.colors")
   if (map.ladder && (!Array.isArray(map.ladder) || map.ladder.length !== 6)) errors.push("ladder must list exactly six steps (rename them; keep the order).")
+  if (map.versions !== undefined && (!Array.isArray(map.versions) || !map.versions.length)) errors.push("versions must be a non-empty list, such as [\"MVP\", \"v1\", \"v2\"].")
+  const versionNames = versionsOf(map).map((v) => v.name)
+  versionNames.forEach((v, i) => {
+    if (typeof v !== "string" || !v.trim()) errors.push(`versions[${i}] needs a name.`)
+    else if (versionNames.indexOf(v) !== i) errors.push(`Two versions are called "${v}".`)
+  })
   const areaIds = new Set(), capIds = new Set()
   for (const a of map.areas ?? []) {
     need(a.id && a.name, `Every area needs an id and a name (${JSON.stringify(a).slice(0, 60)}).`)
@@ -164,6 +193,8 @@ export function check(map) {
         if (!c.level && !STATUSES.includes(c.status)) errors.push(`${c.id}: status must be built, next or idea (or give a ladder "level").`)
         if (c.level && !LADDER.some((s) => s.id === c.level)) errors.push(`${c.id}: level "${c.level}" isn't a ladder id (${LADDER.map((s) => s.id).join(", ")}).`)
         for (const t of c.tickets ?? []) if (!TICKET_STATUSES.includes(t.status)) errors.push(`${c.id}: ticket "${t.title}" has status "${t.status}"; use ${TICKET_STATUSES.join(", ")}.`)
+        if (c.version !== undefined && !versionNames.includes(c.version)) errors.push(`${c.id}: version "${c.version}" isn't in versions (${versionNames.join(", ")}). Add it there first.`)
+        if (c.designed !== undefined && typeof c.designed !== "boolean") errors.push(`${c.id}: designed must be true or false.`)
         if (!c.description) warnings.push(`${c.id}: no description.`)
         if (!(c.tickets ?? []).length && c.status !== "idea" && !c.level) warnings.push(`${c.id}: no tickets, so its step on the ladder rests on its status alone.`)
       }
@@ -258,6 +289,7 @@ export function pageData(map) {
     },
     options: deepMerge(OPTIONS, map.options ?? {}),
     ladder: ladder.map((s) => [s.label, s.meaning]),
+    versions: versionsOf(map).map((v) => ({ name: v.name, note: v.note ?? "" })),
     areas: map.areas.map((a, ai) => ({
       name: a.name, q: a.purpose ?? "", color: a.color ?? P.areas[ai % P.areas.length],
       groups: a.groups.map(function group(g) { return {
@@ -265,7 +297,7 @@ export function pageData(map) {
         items: (g.capabilities ?? []).map((c) => {
           const rv = reviewsOf(c.id)
           return {
-            id: c.id, s: c.status ?? "built", t: c.title, d: c.description ?? "", refs: (c.tickets ?? []).map(ref),
+            id: c.id, v: versionOf(c, map), dz: isDesigned(c), s: c.status ?? "built", t: c.title, d: c.description ?? "", refs: (c.tickets ?? []).map(ref),
             lvl: ladderLevel({ ...c, hasReviews: rv.length > 0 }), tested: testedCount(c), reviews: rv,
             story: c.story ?? null, image: safeUrl(c.image), imageCaption: c.imageCaption ?? null,
             designs: (c.designs ?? []).map((d) => [d.label, safeUrl(d.url)]).filter(([, u]) => u),
@@ -316,7 +348,7 @@ export function personaMarkdown(p, map) {
   const play = p.anti
     ? `${name} is who ${map.product.name} is **not** for. Play ${name} to check the product stays simple: what ${name} misses is a list of things we chose to leave out, not a backlog.`
     : `Become ${name} for the whole review. Use ${name}'s device and screen${t.viewport ? ` (${t.viewport}${t.primaryDevice ? `, ${t.primaryDevice}` : ""})` : ""}, ${name}'s patience${p.patience ? ` (${p.patience})` : ""} and the context below. Do each job in ${name}'s own words, tapping what looks right, without hunting for hidden controls. Count the taps per job. When something would make ${name} give up, stop that job and say where and why. Check every item in the lens. Report in ${name}'s voice.`
-  return `# ${name}${p.archetype ? `, ${p.archetype}` : ""}\n\n${p.quote ? `> "${p.quote}"\n\n` : ""}**${map.product.name} · ${p.tag || "Persona"}.**${p.confidence ? ` Based on ${p.confidence === "research" ? "research" : "assumptions still to test"}.` : ""}${p.source ? ` Source: ${p.sourceUrl ? `[${p.source}](${p.sourceUrl})` : p.source}.` : ""} A research persona, not a real person.\n\n`
+  return `# ${name}${p.archetype ? `, ${p.archetype}` : ""}\n\n${p.quote ? `> "${p.quote}"\n\n` : ""}**${map.product.name} · ${p.tag || "Persona"}.**${p.confidence ? ` Based on ${p.confidence === "research" ? "research" : "assumptions still to test"}.` : ""}${p.source ? ` Source: ${p.sourceUrl ? `[${p.source}](${p.sourceUrl})` : p.source}.` : ""} ${p.confidence === "assumed" ? "An invented persona" : "A research persona"}, not a real person.\n\n`
     + `## How to play ${name} in a UI review\n\n${play}\n\n`
     + `## Who ${name} is\n\n${p.role ?? ""}\n\n${facts.length ? `| | |\n| --- | --- |\n${facts.map(([k, v]) => `| ${k} | ${v} |`).join("\n")}\n\n` : ""}`
     + (p.isFor ? `## What ${map.product.name} is to ${name}\n\n${p.isFor}\n\n` : "")
@@ -331,8 +363,8 @@ export function personaMarkdown(p, map) {
 export function writePersonas(map, dir) {
   fs.mkdirSync(dir, { recursive: true })
   const P = map.personas ?? []
-  for (const p of P) fs.writeFileSync(path.join(dir, `${p.id}.md`), personaMarkdown(p, map))
-  fs.writeFileSync(path.join(dir, "README.md"), `# ${map.product.name} personas\n\nGenerated from the mind map's JSON by product-mindmap ${VERSION}. Edit the JSON (or the Persona issues), not these files.\n\nFor a UI review, give the reviewer one profile and the screens to judge. They play that person, do the jobs, check the lens, and report in that voice.\n\n${P.map((p) => `- [${p.name}](${p.id}.md): ${p.archetype ?? ""}${p.tag ? ` (${p.tag})` : ""}`).join("\n")}\n`)
+  for (const p of P) fs.writeFileSync(path.join(dir, `${p.id}.md`), personaMarkdown(p, map).trimEnd() + "\n")
+  fs.writeFileSync(path.join(dir, "README.md"), `# ${map.product.name} personas\n\nGenerated from the mind map's JSON by product-mindmap ${VERSION}. Edit the map JSON (or its Persona intake issues, if you use the intake), not these files.\n\nFor a UI review, give the reviewer one profile and the screens to judge. They play that person, do the jobs, check the lens, and report in that voice.\n\n${P.map((p) => `- [${p.name}](${p.id}.md): ${p.archetype ?? ""}${p.tag ? ` (${p.tag})` : ""}`).join("\n")}\n`)
   return P.length
 }
 
@@ -377,5 +409,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   fs.writeFileSync(out, renderPage(map))
   const caps = allCaps(map).length
   console.log(`Wrote ${out}: ${map.areas.length} areas, ${caps} capabilities, ${(map.journeys ?? []).length} journeys, ${(map.personas ?? []).length} personas (${warnings.length} warning(s)).`)
+  console.log(`Progress (done = designed, built, tested and validated): ${progress(map).map((p) => `${p.name} ${p.done} of ${p.total} (${p.pct}%)`).join(" · ")}.`)
   if (personasDir) console.log(`Wrote ${writePersonas(map, path.resolve(personasDir))} persona profiles to ${path.resolve(personasDir)} for UI reviews.`)
 }

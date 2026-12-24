@@ -11,6 +11,7 @@ A [Claude Code](https://claude.com/claude-code) skill that turns a product into 
 - **One self-contained HTML page.** Pan, zoom and pinch. Open the map level by level (areas › groups › capabilities › details), or switch to **By journey**.
 - **The product in the middle**, with areas running clockwise around it, groups nested as deep as you like, and detail cards. Each card holds the story, done when, edge cases, metrics, risks, tickets, reviews and screenshots.
 - **A six-step ladder** on every capability: idea → planned → partly built → built → tested → validated, worked out from your tickets, tests and reviews.
+- **A progress bar per version.** The toolbar shows how much of the chosen version (MVP by default) is done, where done means designed, built, tested and validated, all four. Switch versions, see each stage's count, and light up what's left.
 - **Your personas as characters.** Each has a full profile (device and screen, accessibility, context, patience, jobs, and a UI-review lens) and exports as a file a UI reviewer can play.
 - **A why card**: what it is, vision, mission, promises.
 - **Gaps that show themselves.** A Setup score lists what's missing, with links to fix it, and empty sections show "Create it" placeholders.

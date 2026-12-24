@@ -4,7 +4,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
-import { check, ladderLevel, pageData, personaMarkdown, profileGaps, readiness, renderPage, safeUrl, VERSION } from "../scripts/build.mjs"
+import { check, ladderLevel, pageData, personaMarkdown, profileGaps, progress, readiness, renderPage, safeUrl, stagesOf, VERSION } from "../scripts/build.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const FERNLY = JSON.parse(fs.readFileSync(path.join(HERE, "../examples/fernly.map.json"), "utf8"))
@@ -106,4 +106,37 @@ test("a persona exports as a profile a UI reviewer can play", () => {
   const md = personaMarkdown(FERNLY.personas.find((p) => p.id === "maya"), FERNLY)
   for (const s of ["# Maya, The Busy Plant Parent", "## How to play Maya in a UI review", "390×844", "## Accessibility", "## Jobs to do", "## UI review lens", "- [ ] Can Maya see today's plant"]) assert.ok(md.includes(s), s)
   assert.match(personaMarkdown(FERNLY.personas.find((p) => p.id === "greta"), FERNLY), /is \*\*not\*\* for/)
+})
+
+test("a capability is done only when designed, built, tested and validated", () => {
+  const cap = { id: "c1", title: "One", status: "built", tickets: [{ title: "t", status: "built", tested: true }] }
+  const m = tiny({ reviews: [{ kind: "ux", title: "R", capabilities: ["c1"] }] })
+  m.areas[0].groups[0].capabilities = [cap]
+  assert.deepEqual(stagesOf(cap, m), { designed: false, built: true, tested: true, validated: true, done: false })
+  assert.equal(stagesOf({ ...cap, designs: [{ label: "x", url: "javascript:alert(1)" }] }, m).done, false, "an unsafe link isn't a design")
+  assert.equal(stagesOf({ ...cap, designs: [{ label: "x", url: "https://example.com/d" }] }, m).done, true)
+  assert.equal(stagesOf({ ...cap, designed: true }, m).done, true)
+  assert.equal(stagesOf({ ...cap, designed: true }, tiny()).done, false, "no review, not validated")
+})
+
+test("versions default to MVP and v1, everything unversioned is MVP, and progress counts per version", () => {
+  const m = tiny()
+  m.areas[0].groups[0].capabilities.push({ id: "c2", title: "Two", status: "idea", description: "d", version: "v1" })
+  assert.deepEqual(progress(m).map((p) => [p.name, p.total, p.done]), [["MVP", 1, 0], ["v1", 1, 0]])
+  m.versions = ["MVP", { name: "v1", note: "later" }, "v2"]
+  m.areas[0].groups[0].capabilities[0] = { id: "c1", title: "One", status: "built", description: "d", designed: true, tickets: [{ title: "t", status: "built", tested: true }] }
+  m.reviews = [{ kind: "persona", title: "R", capabilities: ["c1"] }]
+  assert.deepEqual(progress(m).map((p) => [p.name, p.total, p.done, p.pct]), [["MVP", 1, 1, 100], ["v1", 1, 0, 0], ["v2", 0, 0, 0]])
+  const d = pageData(m)
+  assert.deepEqual(d.versions, [{ name: "MVP", note: "" }, { name: "v1", note: "later" }, { name: "v2", note: "" }])
+  assert.deepEqual(d.areas[0].groups[0].items.map((i) => [i.v, i.dz]), [["MVP", true], ["v1", false]])
+})
+
+test("the check rejects unknown, repeated and empty versions", () => {
+  const m = tiny({ versions: ["MVP", "MVP", ""] })
+  m.areas[0].groups[0].capabilities[0].version = "v9"
+  m.areas[0].groups[0].capabilities[0].designed = "yes"
+  const text = check(m).errors.join("\n")
+  for (const needle of ['Two versions are called "MVP"', "versions[2] needs a name", 'version "v9" isn\'t in versions', "designed must be true or false"]) assert.ok(text.includes(needle), `missing: ${needle}\n${text}`)
+  assert.match(check(tiny({ versions: [] })).errors.join("\n"), /versions must be a non-empty list/)
 })

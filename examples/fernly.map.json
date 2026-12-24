@@ -13,6 +13,14 @@
     "openWhy": true,
     "comments": false
   },
+  "versions": [
+    "MVP",
+    {
+      "name": "v1",
+      "note": "After the first hundred plant parents"
+    },
+    "v2"
+  ],
   "why": {
     "description": "Fernly is a plant-care app for people who love plants but forget them. Snap a photo, and it tells you what each plant needs this week, and nags nobody.",
     "vision": [
@@ -95,6 +103,12 @@
                   ],
                   "dependsOn": [
                     "rooms"
+                  ],
+                  "designs": [
+                    {
+                      "label": "Snap it, round 3",
+                      "url": "https://example.com/fernly/designs/snap-it"
+                    }
                   ]
                 },
                 {
@@ -136,7 +150,8 @@
                   "id": "import-list",
                   "title": "Import a list from another app",
                   "status": "idea",
-                  "description": "Bring plants over from a spreadsheet or another plant app."
+                  "description": "Bring plants over from a spreadsheet or another plant app.",
+                  "version": "v1"
                 }
               ]
             }
@@ -236,6 +251,12 @@
                 "iPhone",
                 "Android",
                 "Web"
+              ],
+              "designs": [
+                {
+                  "label": "Today, round 2",
+                  "url": "https://example.com/fernly/designs/today"
+                }
               ]
             },
             {
@@ -249,7 +270,8 @@
                   "status": "built",
                   "tested": true
                 }
-              ]
+              ],
+              "designed": true
             },
             {
               "id": "not-now",
@@ -310,13 +332,15 @@
                       "title": "Feeding plan",
                       "status": "planned"
                     }
-                  ]
+                  ],
+                  "version": "v1"
                 },
                 {
                   "id": "repot",
                   "title": "Time to repot",
                   "status": "idea",
-                  "description": "Roots out of the bottom? Fernly suggests a bigger pot and when."
+                  "description": "Roots out of the bottom? Fernly suggests a bigger pot and when.",
+                  "version": "v1"
                 }
               ]
             }
@@ -332,7 +356,8 @@
               "description": "A simple list for whoever waters while you're away.",
               "questions": [
                 "Does the sitter need the app, or a link?"
-              ]
+              ],
+              "version": "v2"
             }
           ]
         }
@@ -372,7 +397,8 @@
               "id": "pest-alert",
               "title": "Pest spotted, neighbours warned",
               "status": "idea",
-              "description": "Fernly checks the plants next to an infested one."
+              "description": "Fernly checks the plants next to an infested one.",
+              "version": "v1"
             }
           ]
         },
@@ -389,6 +415,12 @@
                   "title": "Care cards",
                   "status": "built",
                   "tested": true
+                }
+              ],
+              "designs": [
+                {
+                  "label": "Care card",
+                  "url": "https://example.com/fernly/designs/care-card"
                 }
               ]
             },
@@ -426,13 +458,15 @@
                   "title": "Plant timeline",
                   "status": "planned"
                 }
-              ]
+              ],
+              "version": "v1"
             },
             {
               "id": "new-leaf",
               "title": "Celebrate a new leaf",
               "status": "idea",
-              "description": "Log a new leaf and see it on the timeline."
+              "description": "Log a new leaf and see it on the timeline.",
+              "version": "v1"
             }
           ]
         }
@@ -480,13 +514,15 @@
               "id": "cuttings",
               "title": "Swap cuttings nearby",
               "status": "idea",
-              "description": "Offer a cutting; someone nearby picks it up."
+              "description": "Offer a cutting; someone nearby picks it up.",
+              "version": "v2"
             },
             {
               "id": "ask-expert",
               "title": "Ask a plant person",
               "status": "idea",
-              "description": "Send a photo to a real expert for a second opinion."
+              "description": "Send a photo to a real expert for a second opinion.",
+              "version": "v2"
             }
           ]
         }

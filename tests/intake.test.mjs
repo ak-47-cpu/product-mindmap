@@ -80,3 +80,20 @@ test("a missing product brief still builds, named after the repo, with the why l
   assert.match(map.intakeProblems.map((p) => p.text).join(), /No product brief issue yet/)
   assert.deepEqual(check(map).errors, [])
 })
+
+test("the brief's Versions and a capability's Version and Designed fields reach the map; an unknown version is repaired", () => {
+  const dir = tmp(), f = path.join(dir, "issues.json")
+  fs.writeFileSync(f, JSON.stringify([
+    { number: 1, title: "Mind map · Product brief", labels: L("mindmap:product"), state: "OPEN", url: "https://gh/1", body: md({ "Product name": "V", "Areas": "a | A | p", "Versions": "MVP | launch\nv1\nv2" }) },
+    { number: 2, title: "Capability: X", labels: L("mindmap:capability"), state: "OPEN", url: "https://gh/2", body: md({ "Capability id": "x", "Area id": "a", "Group": "G", "Description": "d", "Version": "v2", "Designed without a link?": "yes, designed" }) },
+    { number: 3, title: "Capability: Y", labels: L("mindmap:capability"), state: "OPEN", url: "https://gh/3", body: md({ "Capability id": "y", "Area id": "a", "Group": "G", "Description": "d", "Version": "v7", "Designed without a link?": "no (a design link counts)" }) },
+  ]))
+  const { status, map, log } = fromIssues("--file", f)
+  assert.equal(status, 0, log)
+  assert.deepEqual(map.versions, [{ name: "MVP", note: "launch" }, "v1", "v2"])
+  const caps = Object.fromEntries(allCaps(map).map((c) => [c.id, c]))
+  assert.equal(caps.x.version, "v2"); assert.equal(caps.x.designed, true)
+  assert.equal(caps.y.version, undefined); assert.equal(caps.y.designed, undefined)
+  assert.match(map.intakeProblems.map((p) => p.text).join("\n"), /version "v7" isn't in the product brief's Versions/)
+  assert.deepEqual(check(map).errors, [])
+})

@@ -177,7 +177,7 @@ button{font:inherit;color:inherit}
 .chip:focus-visible{outline:2px solid var(--acc-line)}
 .dbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .sbtn{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 13px;border-radius:999px;font-size:12px;font-weight:800;background:linear-gradient(165deg,#fff,#f3ecf7);box-shadow:var(--puff-sm)}
-.sbtn[aria-expanded="true"]{background:var(--acc-soft);box-shadow:var(--puff-in)}
+.sbtn[aria-expanded="true"],.sbtn[aria-pressed="true"]{background:var(--acc-soft);box-shadow:var(--puff-in)}
 .sbtn:focus-visible{outline:2px solid var(--acc-line)}
 .cid{margin:10px 0 0;font-size:11px;color:var(--mut)}
 .warn{margin:0 0 4px;font-size:12.5px;color:#a2551b}
@@ -228,6 +228,23 @@ button{font:inherit;color:inherit}
 .fchip[aria-pressed="true"]{box-shadow:var(--puff-in),0 0 0 2px var(--acc-line)}
 .fchip .mk{width:16px;height:16px;font-size:9px}
 #filters{top:76px;right:12px}
+/* progress: how much of the chosen version is done (designed, built, tested and validated) */
+.prog{display:inline-flex;align-items:center;gap:8px}
+.prog b{font-family:var(--disp)}
+.pbar{display:inline-block;position:relative;width:74px;height:9px;border-radius:999px;background:#efe7f2;box-shadow:var(--puff-in);overflow:hidden;vertical-align:middle}
+.pbar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,var(--lb3),var(--lb5))}
+#progress{top:76px;right:12px;width:400px;max-height:78%;overflow:auto}
+#progress .big{width:100%;height:16px;margin:4px 0 6px}
+#progress .sum{margin:0 0 4px;font-size:13.5px}#progress .sum b{font-family:var(--disp);font-size:22px;margin-right:4px}
+#progress .vnote{margin:0 0 6px;font-size:12px;color:var(--mut)}
+.stg{display:grid;grid-template-columns:96px 1fr 58px;gap:8px;align-items:center;font-size:12.5px;margin-top:6px}
+.stg .pbar{width:100%;height:8px}.stg .pbar i{background:var(--c)}.stg span:last-child{text-align:right;color:var(--mut);font-weight:700}
+#progress .dbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#progress .how{margin:12px 0 0;font-size:11.5px;color:var(--mut);line-height:1.4}
+.vtag{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--acc-soft);color:var(--acc-ink)}
+.donetag{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--lv3);color:var(--lv3i)}
+#progress code{font-size:11px;padding:1px 5px;border-radius:6px;background:var(--acc-soft);color:var(--acc-ink)}
+html.dark .pbar{background:#2c2648}
 #cmpop{top:76px;right:12px;width:380px;max-height:70%;overflow:auto}
 .matchbar{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;gap:8px;align-items:center;padding:8px 10px 8px 16px;border-radius:999px;background:rgba(255,253,251,.94);box-shadow:var(--puff-sm);font-size:13px;font-weight:700}
 .legend{position:fixed;z-index:29;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
@@ -256,7 +273,7 @@ html.dark .num{background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.22
 html.dark .chip,html.dark .sbtn,html.dark .tbtn,html.dark .fchip{background:linear-gradient(165deg,#3b3459,#2f2949)}
 html.dark .chip{background:linear-gradient(165deg,#3b3459,var(--c,#2f2949) 170%)}
 html.dark .seg,html.dark .search,html.dark .sbar,html.dark .cm-form textarea{background:#221e38}
-html.dark .seg button[aria-pressed="true"],html.dark .tbtn[aria-pressed="true"],html.dark .tbtn[aria-expanded="true"],html.dark .sbtn[aria-expanded="true"]{background:#463d70}
+html.dark .seg button[aria-pressed="true"],html.dark .tbtn[aria-pressed="true"],html.dark .tbtn[aria-expanded="true"],html.dark .sbtn[aria-expanded="true"],html.dark .sbtn[aria-pressed="true"]{background:#463d70}
 html.dark .ck,html.dark .rd,html.dark .facts div,html.dark .cm,html.dark .whypill{background:#322c4e}
 html.dark .quote{background:linear-gradient(165deg,#43294a,#37253f);color:#e3d9f0}
 html.dark .quote::before{color:#ff9ec4}
@@ -277,7 +294,7 @@ html.dark .rel-lab rect{fill:#2a2543}html.dark .rel-lab text{fill:var(--ink)}
 html.dark .persona.anti .nb{box-shadow:var(--puff-sm),inset 0 0 0 2px rgba(200,190,230,.25)}
 html.dark .persona.anti .ptag{background:#3a3456;color:#bdb4d6}
 html.dark .facts b,html.dark .dsec h4,html.dark .sec h4{color:var(--mut)}
-@media (max-width:760px){.brand{display:none}.tb{border-radius:24px}#filters,#cmpop{top:auto;bottom:70px;left:12px;right:12px;width:auto;max-width:none}}
+@media (max-width:760px){.brand{display:none}.tb{border-radius:24px}#filters,#cmpop,#progress{top:auto;bottom:70px;left:12px;right:12px;width:auto;max-width:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <style id="theme">/*THEME*/</style>
@@ -292,12 +309,14 @@ html.dark .facts b,html.dark .dsec h4,html.dark .sec h4{color:var(--mut)}
   <button class="tbtn" data-act="filters" aria-expanded="false">Filter</button>
   <button class="tbtn" data-act="conn" aria-pressed="true" title="Connections between areas">Links</button>
   <span class="zoom"><button class="tbtn" data-act="zout" aria-label="Zoom out">−</button><span id="zl">100%</span><button class="tbtn" data-act="zin" aria-label="Zoom in">+</button><button class="tbtn" data-act="fit">Fit</button></span>
+  <button class="tbtn prog" id="prog-btn" data-act="progress" aria-expanded="false" aria-controls="progress"></button>
   <button class="tbtn" id="setup-btn" data-act="setup" aria-expanded="false" hidden></button>
   <button class="tbtn" id="cm-btn" data-act="comments" hidden>💬</button>
 </div>
 <div class="pop" id="filters" hidden></div>
 <div class="pop" id="cmpop" hidden></div>
 <div class="pop" id="setup" hidden></div>
+<div class="pop" id="progress" hidden role="dialog" aria-label="Progress"></div>
 <div class="matchbar" id="matchbar" hidden></div>
 <div class="legend"><div class="pop" id="legend" hidden></div><button class="tbtn" data-act="legend" aria-expanded="false">Legend</button></div>
 
@@ -336,14 +355,21 @@ const counts=list=>{const c=[0,0,0,0,0,0];list.forEach(o=>c[o.lvl]++);return c};
 
 // ---------- state ----------
 let MODE="area";const OPEN=new Set();const UI={cm:new Set(),mock:new Set(),more:new Set()};
-const F={lv:new Set(),ang:null,q:"",pe:null};let conn=OPT.connections!==false,hot=-1;
+const F={lv:new Set(),ang:null,q:"",pe:null,ver:null,left:false};
+// Progress counts against one version at a time, or it would never end. The choice is remembered per viewer.
+const VERS=DATA.versions,VKEY="pm-version:"+NAME;
+let SEL=(()=>{try{const v=localStorage.getItem(VKEY);if(VERS.some(x=>x.name===v))return v}catch(e){}return VERS[0].name})();
+const isDone=o=>o.dz&&o.lvl>=5;
+const STAGES=[["Designed",o=>o.dz,"var(--lb1)"],["Built",o=>o.lvl>=3,"var(--lb3)"],["Tested",o=>o.lvl>=4,"var(--lb4)"],["Validated",o=>o.lvl>=5,"var(--lb5)"]];let conn=OPT.connections!==false,hot=-1;
 const ANGLES=[["tested","🧪 Tested"],["reviewed","👀 Reviewed"],["designed","🎨 Designed"],["offj","🧭 Not on a journey"],["untested","Built, never tested"],["noticket","⚠ No ticket"]];
-const angOk={tested:o=>o.tested>0,reviewed:o=>o.reviews.length>0,designed:o=>o.designs.length>0,offj:o=>!o.on.length,untested:o=>o.lvl===3,noticket:o=>!o.refs.length};
-const filtering=()=>F.lv.size>0||!!F.ang||!!F.q||!!F.pe;
+const angOk={tested:o=>o.tested>0,reviewed:o=>o.reviews.length>0,designed:o=>o.dz,offj:o=>!o.on.length,untested:o=>o.lvl===3,noticket:o=>!o.refs.length};
+const filtering=()=>F.lv.size>0||!!F.ang||!!F.q||!!F.pe||!!F.ver||F.left;
 function match(o){
  if(F.lv.size&&!F.lv.has(o.lvl))return false;
  if(F.ang&&!angOk[F.ang](o))return false;
  if(F.pe&&!TRIED.get(F.pe).has(o.id))return false;
+ if(F.ver&&o.v!==F.ver)return false;
+ if(F.left&&isDone(o))return false;
  if(F.q){const q=F.q.toLowerCase();if(![o.t,o.d,o.story,o.id,...o.refs.map(r=>r.t)].join(" ").toLowerCase().includes(q))return false}
  return true}
 
@@ -445,7 +471,7 @@ function pcardHTML(P){const tried=triedBy(P),lens=F.pe===P.id;
   ${P.reviews.length?`<div class="dsec"><h4>Their persona reviews <em>${P.reviews.length}</em></h4><ul>${P.reviews.map(i=>{const r=REV[i];return `<li>${linkOpen(r.url)}<span>🎭</span><span>${esc(r.title.replace(/^[^,]+,\s*/,""))}<small>${esc(r.date)}</small></span>${linkClose(r.url)}</li>`}).join("")}</ul></div>`:`<div class="dsec"><h4>Tried it</h4><p style="margin:0;color:var(--mut)">${esc(P.triedNote||"No persona review yet.")}</p></div>`}
   ${(P.jobs||[]).length?`<div class="dsec"><h4>What they ${P.anti?"try":"do"} with ${esc(NAME)}</h4><div style="display:grid;gap:8px">${P.jobs.map(j=>`<div><b style="font-size:13px">${esc(j.job)}</b><div class="chips" style="margin-top:4px">${j.caps.map(id=>BYID.get(id)).filter(Boolean).map(o=>`<button class="chip" data-goto="${o.pk}/c:${esc(o.id)}" style="--c:${AREAS[o.ai].c}">${mk(o.lvl)}${esc(o.t)}</button>`).join("")}</div></div>`).join("")}</div>
    <div class="dbtns"><button class="sbtn" data-lens="${esc(P.id)}" aria-pressed="${lens}">${lens?"Show everything again":`✨ Light up the ${tried.length} capabilities they ${P.anti?"try":"use"}`}</button></div></div>`:""}
-  ${P.source?`<p class="cid">From ${P.sourceUrl?`<a href="${esc(P.sourceUrl)}" target="_blank" rel="noopener">${esc(P.source)}</a>`:esc(P.source)}. A research persona, not a real person.</p>`:""}`}
+  ${P.source?`<p class="cid">From ${P.sourceUrl?`<a href="${esc(P.sourceUrl)}" target="_blank" rel="noopener">${esc(P.source)}</a>`:esc(P.source)}. ${P.confidence==="assumed"?"An invented persona, not a real person.":"A research persona, not a real person."}</p>`:""}`}
 function checks(o){const feat=o.refs.filter(r=>!/^(Bug|Polish)\b/.test(r.t)),built=feat.filter(r=>r.s==="built").length;
  const ux=o.reviews.filter(i=>REV[i].kind==="ux"),pe=o.reviews.filter(i=>REV[i].kind==="persona");
  const row=(st,t,d)=>`<div class="ck ${st}"><i>${st==="yes"?"✓":st==="part"?"½":"·"}</i><span><b>${t}</b>${d}</span></div>`;
@@ -466,7 +492,7 @@ function extrasHTML(o){return XS.filter(([k])=>o[k]&&o[k].length).map(([k,h])=>`
  +(o.owner?`<p class="cid">Owner: ${esc(o.owner)}</p>`:"")}
 function detailHTML(s){const o=s.o,k=s.k,A=s.A,more=UI.more.has(k),cm=UI.cm.has(k),mock=UI.mock.has(k),ncm=(byCap.get(o.id)||[]).length;
  const refs=more?o.refs:o.refs.slice(0,5);
- return `<div class="top"><span class="lvpill" style="--c:var(--lv${o.lvl});--ci:var(--lv${o.lvl}i)">${mk(o.lvl)}${LV[o.lvl][0]} · ${LV[o.lvl][1]}</span>${lad(o.lvl)}</div>
+ return `<div class="top"><span class="lvpill" style="--c:var(--lv${o.lvl});--ci:var(--lv${o.lvl}i)">${mk(o.lvl)}${LV[o.lvl][0]} · ${LV[o.lvl][1]}</span>${lad(o.lvl)}<span class="vtag" title="Version">${esc(o.v)}</span>${isDone(o)?`<span class="donetag" title="Designed, built, tested and validated">✓ Done</span>`:""}</div>
   <p class="desc">${esc(o.d)}</p>${o.story?`<p class="quote">${esc(o.story)}</p>`:""}
   <div class="checks">${checks(o)}</div>
   ${extrasHTML(o)}
@@ -590,14 +616,24 @@ function openPersona(id){[...OPEN].filter(x=>x.startsWith("p:")).forEach(x=>OPEN
 function openMatches(){const hits=ALL.filter(match);if(MODE==="journey"&&!hits.some(o=>o.on.length)){MODE="area";for(const el of EL.values())el.remove();EL.clear();CUR.clear()}OPEN.clear();const keys=[];
  for(const o of hits){const ks=MODE==="area"?[`${o.pk}/c:${o.id}`]:o.on.map(([j,s])=>`j${j}/s${s}/c:${o.id}`);ks.forEach(k=>{openPath(k);keys.push(k)})}
  render({focus:keys})}
+function renderProgress(){const list=ALL.filter(o=>o.v===SEL),n=list.length,done=list.filter(isDone).length,pct=n?Math.round(100*done/n):0,V=VERS.find(x=>x.name===SEL)||{};
+ const bar=(p,c,cls="")=>`<span class="pbar ${cls}"${c?` style="--c:${c}"`:""}><i style="width:${p}%"></i></span>`;
+ const b=document.getElementById("prog-btn");b.innerHTML=`<b>${esc(SEL)}</b>${bar(pct)}${pct}% done`;b.title=`${done} of ${n} ${SEL} capabilities are designed, built, tested and validated`;
+ document.getElementById("progress").innerHTML=`<h4>Progress against a version</h4>
+  <div class="chips" role="group" aria-label="Version">${VERS.map(v=>{const l=ALL.filter(o=>o.v===v.name),d=l.filter(isDone).length;return `<button class="fchip" data-ver="${esc(v.name)}" aria-pressed="${v.name===SEL}">${esc(v.name)} · ${l.length?Math.round(100*d/l.length):0}%</button>`}).join("")}</div>
+  ${bar(pct,null,"big")}<p class="sum"><b>${pct}%</b>${done} of ${n} ${esc(SEL)} capabilities done</p>${V.note?`<p class="vnote">${esc(V.note)}</p>`:""}
+  ${STAGES.map(([t,f,c])=>{const k=list.filter(f).length;return `<div class="stg"><span>${t}</span>${bar(n?100*k/n:0,c)}<span>${k} of ${n}</span></div>`}).join("")}
+  <div class="dbtns"><button class="sbtn" data-act="vonly" aria-pressed="${F.ver===SEL&&!F.left}">Show only ${esc(SEL)}</button>${n>done?`<button class="sbtn" data-act="vleft" aria-pressed="${F.ver===SEL&&F.left}">✨ Light up the ${n-done} not done</button>`:""}</div>
+  <p class="how">Done means designed, built, tested and validated, all four. Capabilities without a version are in ${esc(VERS[0].name)}. To add a version, list it under <code>versions</code> in the map JSON (or the Product brief's Versions field), then give capabilities that version.</p>`}
 function renderChrome(){
  document.querySelector('[data-act="conn"]').hidden=MODE!=="area"||!DATA.rel.length;
  document.getElementById("lvls").innerHTML=LVL[MODE].map((n,i)=>`<button data-lvl="${i+1}" aria-pressed="${LEVEL===i+1}"><b>${i+1}</b>${n}</button>`).join("");
  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===MODE));
  const fl=document.getElementById("filters"),c=counts(ALL);
  fl.innerHTML=`<h4>Ladder step</h4><div class="chips">${LV.map(([n],i)=>`<button class="fchip" data-lv="${i}" aria-pressed="${F.lv.has(i)}" style="--c:var(--lv${i})">${mk(i)}${n} · ${c[i]}</button>`).join("")}</div><h4>How it was checked</h4><div class="chips">${ANGLES.map(([k,l])=>`<button class="fchip" data-ang="${k}" aria-pressed="${F.ang===k}">${l} · ${ALL.filter(angOk[k]).length}</button>`).join("")}</div>`;
- const mb=document.getElementById("matchbar");if(filtering()){const n=ALL.filter(match).length;mb.hidden=false;mb.innerHTML=`<span>${F.pe?esc(PBYID.get(F.pe).name)+" · ":""}${n} of ${ALL.length} capabilities match${MODE==="journey"?` · ${ALL.filter(o=>match(o)&&o.on.length).length} on a journey`:""}</span><button class="tbtn" data-act="showmatch">Open them</button><button class="tbtn" data-act="clear">Clear</button>`}else mb.hidden=true;
- document.getElementById("legend").innerHTML=LV.map(([n,d],i)=>`<div>${mk(i)}<b>${n}</b><span>${d}</span></div>`).join("")+`<div>${lad(4)}<span>the ladder: how far it has climbed</span></div><div><span class="badge t">🧪</span><span>tickets through the Test stage</span></div><div><span class="badge u">👀</span><span>UX reviews</span> <span class="badge p">🎭</span><span>persona try-outs</span></div><div><span class="badge d">🎨</span><span>has a design</span> <span class="badge j">🧭</span><span>journey steps</span></div><div><span>Dotted curves around ${esc(NAME)}: areas that work together. Hover an area to read them.</span></div><div><span>Above ${esc(NAME)}: the people it's for. Tap one to meet them and light up what they use.</span></div><div><span>Tap ${esc(NAME)} itself for the why: what it is, where it's going, what it promises.</span></div>`}
+ renderProgress();
+ const mb=document.getElementById("matchbar");if(filtering()){const n=ALL.filter(match).length;mb.hidden=false;mb.innerHTML=`<span>${F.pe?esc(PBYID.get(F.pe).name)+" · ":""}${F.ver?esc(F.ver)+" · ":""}${F.left?"not done · ":""}${n} of ${ALL.length} capabilities match${MODE==="journey"?` · ${ALL.filter(o=>match(o)&&o.on.length).length} on a journey`:""}</span><button class="tbtn" data-act="showmatch">Open them</button><button class="tbtn" data-act="clear">Clear</button>`}else mb.hidden=true;
+ document.getElementById("legend").innerHTML=LV.map(([n,d],i)=>`<div>${mk(i)}<b>${n}</b><span>${d}</span></div>`).join("")+`<div>${lad(4)}<span>the ladder: how far it has climbed</span></div><div><span class="badge t">🧪</span><span>tickets through the Test stage</span></div><div><span class="badge u">👀</span><span>UX reviews</span> <span class="badge p">🎭</span><span>persona try-outs</span></div><div><span class="badge d">🎨</span><span>has a design</span> <span class="badge j">🧭</span><span>journey steps</span></div><div><span class="donetag">✓ Done</span><span>designed, built, tested and validated; the bar in the toolbar counts these for one version</span></div><div><span>Dotted curves around ${esc(NAME)}: areas that work together. Hover an area to read them.</span></div><div><span>Above ${esc(NAME)}: the people it's for. Tap one to meet them and light up what they use.</span></div><div><span>Tap ${esc(NAME)} itself for the why: what it is, where it's going, what it promises.</span></div>`}
 
 // ---------- pan, zoom, pinch ----------
 const ptrs=new Map();let drag=null,moved=false,pinch=null;
@@ -627,18 +663,22 @@ document.addEventListener("click",e=>{const t=e.target;
  const lv=t.closest("[data-lvl]");if(lv){setLevel(+lv.dataset.lvl);return}
  const md=t.closest("[data-mode]");if(md&&md.dataset.mode!==MODE){MODE=md.dataset.mode;for(const el of EL.values())el.remove();EL.clear();CUR.clear();openTo(LEVEL);render({view:true,instant:true});return}
  const fl=t.closest("[data-lv]");if(fl){const i=+fl.dataset.lv;F.lv.has(i)?F.lv.delete(i):F.lv.add(i);render({instant:true});return}
+ const vr=t.closest("[data-ver]");if(vr){SEL=vr.dataset.ver;try{localStorage.setItem(VKEY,SEL)}catch(e){}if(F.ver)F.ver=SEL;render({instant:true});return}
  const an=t.closest("[data-ang]");if(an){F.ang=F.ang===an.dataset.ang?null:an.dataset.ang;render({instant:true});return}
  const a=t.closest("[data-act]");if(a){const v=a.dataset.act;
   if(v==="filters"){togglePop("filters",a);return}
   if(v==="setup"){togglePop("setup",a);return}
+  if(v==="progress"){togglePop("progress",a);return}
+  if(v==="vonly"){const on=F.ver===SEL&&!F.left;F.ver=on?null:SEL;F.left=false;render({instant:true});if(!on)openMatches();return}
+  if(v==="vleft"){const on=F.ver===SEL&&F.left;F.ver=on?null:SEL;F.left=!on;render({instant:true});if(!on)openMatches();return}
   if(v==="legend"){togglePop("legend",a);return}
   if(v==="comments"){openComments();togglePop("cmpop");return}
   if(v==="conn"){conn=!conn;a.setAttribute("aria-pressed",conn);pathsSVG(NODES);return}
   if(v==="zin"){zoomAt(1.2);return}if(v==="zout"){zoomAt(1/1.2);return}
   if(v==="fit"){render({fit:true});return}
   if(v==="showmatch"){openMatches();return}
-  if(v==="clear"){F.lv.clear();F.ang=null;F.q="";F.pe=null;document.getElementById("q").value="";render({instant:true});return}}
- if(!t.closest(".pop,.tb,.legend")){togglePop("filters",document.querySelector('[data-act="filters"]'),false);togglePop("setup",document.getElementById("setup-btn"),false);document.getElementById("cmpop").hidden=true}});
+  if(v==="clear"){F.lv.clear();F.ang=null;F.q="";F.pe=null;F.ver=null;F.left=false;document.getElementById("q").value="";render({instant:true});return}}
+ if(!t.closest(".pop,.tb,.legend")){togglePop("filters",document.querySelector('[data-act="filters"]'),false);togglePop("setup",document.getElementById("setup-btn"),false);togglePop("progress",document.getElementById("prog-btn"),false);document.getElementById("cmpop").hidden=true}});
 stage.addEventListener("pointerover",e=>{const n=e.target.closest(".node.area");const k=n?+n.dataset.k.slice(1):-1;if(k!==hot){hot=k;if(MODE==="area")pathsSVG(NODES)}});
 stage.addEventListener("focusin",e=>{const n=e.target.closest(".node.area");hot=n?+n.dataset.k.slice(1):-1;if(MODE==="area")pathsSVG(NODES)});
 let qt;document.getElementById("q").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value.trim();render({instant:true})},160)});
@@ -646,7 +686,7 @@ document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&
 document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;
  if(e.key==="+"||e.key==="=")zoomAt(1.2);else if(e.key==="-")zoomAt(1/1.2);else if(e.key==="0")render({fit:true});
  else if(e.key.startsWith("Arrow")&&!e.target.closest("button,a")){const d=80;VIEW.x+=e.key==="ArrowLeft"?d:e.key==="ArrowRight"?-d:0;VIEW.y+=e.key==="ArrowUp"?d:e.key==="ArrowDown"?-d:0;applyView()}
- else if(e.key==="Escape"){document.getElementById("cmpop").hidden=true;togglePop("filters",document.querySelector('[data-act="filters"]'),false)}});
+ else if(e.key==="Escape"){document.getElementById("cmpop").hidden=true;togglePop("progress",document.getElementById("prog-btn"),false);togglePop("filters",document.querySelector('[data-act="filters"]'),false)}});
 addEventListener("resize",()=>applyView());
 
 // ---------- comments: the owner asks for a change or an addition; a Claude session reads them, acts, and replies ----------

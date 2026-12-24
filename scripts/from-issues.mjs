@@ -104,6 +104,8 @@ for (const l of lines(P["Areas"])) {
   const [id, name, purpose = "", color] = pipes(l)
   map.areas.push({ id, name, purpose, ...(color ? { color } : {}), groups: [] })
 }
+const versions = lines(P["Versions"]).map((l) => { const [name, note] = pipes(l); return note ? { name, note } : name }).filter((v) => (typeof v === "string" ? v : v.name))
+if (versions.length) map.versions = versions
 for (const l of lines(P["Connections between areas"])) {
   const [pair, label = "", why = ""] = pipes(l)
   const [from, to] = pair.split(/\s*->\s*/)
@@ -142,6 +144,7 @@ for (const i of of("capability")) {
     id: S["Capability id"], title: stripPrefix(i.title, "Capability"), status, description: S["Description"] ?? "",
     ...(S["Story (in the user's words)"] ? { story: S["Story (in the user's words)"] } : {}),
     tickets, designs: lines(S["Designs"]).map((l) => { const [label, url] = pipes(l); return { label, url } }),
+    ...(S["Version"] ? { version: S["Version"] } : {}), ...(/^yes/i.test(S["Designed without a link?"] ?? "") ? { designed: true } : {}),
     ...(S["Screenshot URL"] ? { image: S["Screenshot URL"] } : {}),
     ...listFields(S, { "Done when": "acceptance", "Edge cases": "edgeCases", "How we'll know it works": "metrics", "Risks": "risks", "Open questions": "questions" }),
     ...(S["Platforms"] ? { platforms: S["Platforms"].split(",").map((x) => x.trim()).filter(Boolean) } : {}),
@@ -200,6 +203,10 @@ const keepCaps = (list, where, url) => (list ?? []).filter((id) => capIds.has(id
 const HEXRE = /^#[0-9a-fA-F]{6}$/
 for (const a of map.areas) if (!a.groups.length) problem(`Area "${a.id}" has no capabilities yet; it shows empty until one is filed.`, products[0]?.url)
 for (const a of map.areas) if (a.color && !HEXRE.test(a.color)) { problem(`Area "${a.id}": colour "${a.color}" isn't a 6-digit hex; using the theme's.`, products[0]?.url); delete a.color }
+{ // a capability naming a version the brief doesn't list goes in the first version, and says so
+  const names = (map.versions ?? ["MVP", "v1"]).map((v) => (typeof v === "string" ? v : v.name))
+  for (const a of map.areas) (function walk(gs = []) { for (const g of gs) { for (const c of g.capabilities ?? []) if (c.version && !names.includes(c.version)) { problem(`Capability "${c.id}": version "${c.version}" isn't in the product brief's Versions (${names.join(", ")}); it counts in ${names[0]} until it is.`, products[0]?.url); delete c.version } walk(g.groups) } })(a.groups)
+}
 map.connections = map.connections.filter((c) => (areaIds.has(c.from) && areaIds.has(c.to)) || (problem(`Connection "${c.from} -> ${c.to}" names an area that isn't listed; left out.`, products[0]?.url), false))
 const journeyIssues = of("journey"), personaIssues = of("persona"), reviewIssues = of("review")
 map.journeys.forEach((j, n) => j.steps.forEach((s) => { s.capabilities = keepCaps(s.capabilities, `Journey "${j.title}", step "${s.title}"`, journeyIssues[n]?.url) }))

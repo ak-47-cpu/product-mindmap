@@ -42,6 +42,9 @@ body:
     attributes: { label: "Areas", description: "As many as the product has (5 or more), in the order a user meets them (they run clockwise). One per line: id | Name | purpose | colour (optional #hex)", placeholder: "add | Add plants | Get every plant in, in seconds\ncare | Care | Know what each plant needs, today | #7bd389" }
     validations: { required: true }
   - type: textarea
+    id: versions
+    attributes: { label: "Versions", description: "The versions you plan in, in order, one per line: name | note (optional). Progress is shown against one at a time. Leave empty for MVP and v1. Capabilities without a version go in the first.", placeholder: "MVP | What we launch with\nv1 | After the first hundred users\nv2" }
+  - type: textarea
     id: connections
     attributes: { label: "Connections between areas", description: "One per line: from-id -> to-id | short label | why", placeholder: "add -> care | Known on arrival | A plant added by photo already has a care plan." }
   - type: dropdown

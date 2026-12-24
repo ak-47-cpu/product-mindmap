@@ -31,9 +31,15 @@ body:
   - type: textarea
     id: tickets
     attributes: { label: "Tickets", description: "The feature issues that build it, one per line: #123, an issue URL, or 'title | status | tested' for work tracked elsewhere.", placeholder: "#41\n#42\nSay why | built | tested" }
+  - type: input
+    id: version
+    attributes: { label: "Version", description: "One of the versions in the product brief. Leave empty for the first (MVP).", placeholder: "MVP" }
   - type: textarea
     id: designs
-    attributes: { label: "Designs", description: "One per line: label | URL", placeholder: "Today, round 2 | https://www.figma.com/..." }
+    attributes: { label: "Designs", description: "One per line: label | URL. A design link counts it as designed, the first of the four steps to done (designed, built, tested, validated).", placeholder: "Today, round 2 | https://www.figma.com/..." }
+  - type: dropdown
+    id: designed
+    attributes: { label: "Designed without a link?", description: "Pick yes only if the design is done but has no link to add above.", options: ["no (a design link counts)", "yes, designed"], default: 0 }
   - type: input
     id: image
     attributes: { label: "Screenshot URL", description: "Shown under 'How it looks'." }

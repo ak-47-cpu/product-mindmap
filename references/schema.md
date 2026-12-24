@@ -8,6 +8,7 @@ One file per product. Only `product.name` and `areas` are required; every other 
   "theme":   { ... },     // references/customize.md
   "options": { ... },     // references/customize.md
   "ladder":  [ ... ],     // optional: rename the six steps (references/customize.md)
+  "versions": ["MVP", { "name": "v1", "note": "After the first hundred users" }, "v2"],   // optional; default ["MVP", "v1"]
 
   "areas": [{
     "id": "care", "name": "Care", "purpose": "Know what each plant needs, today",
@@ -24,6 +25,8 @@ One file per product. Only `product.name` and `areas` are required; every other 
         "tickets": [{ "title": "Pick today's plant", "status": "built", "tested": true, "url": "https://…", "release": "R1" }],
         "tested": 2,                          // optional override of the count of tested tickets
         "level": "validated",                 // optional: set the ladder step by hand (idea…validated)
+        "version": "MVP",                     // optional: one of versions; without it, the first version
+        "designed": true,                     // optional: the design is done but has no link in designs
         "designs": [{ "label": "Today, round 2", "url": "https://…" }],
         "image": "https://…/today.png", "imageCaption": "Today on a phone",  // optional "How it looks"
         "acceptance": ["…"], "edgeCases": ["…"], "metrics": ["…"], "platforms": ["iPhone", "Web"],   // optional detail sections
@@ -89,6 +92,21 @@ Unless a capability sets `level`, the build places it on the six steps from its 
 
 Ticket statuses: `built`, `planned`, `partial`, `idea`, `question`, `parked`, `dropped`. Tickets with `"bug": true` don't count toward the step.
 
+## Versions and progress
+
+Every map is planned in versions, so progress has an end. Without a `versions` list there are two, `MVP` and `v1`: everything on the map is the MVP until you give it another version, and `v1` is there to move things into. Add as many versions as you like, in order. A capability without `version` is in the first one.
+
+A capability counts as **done** only when it passes all four stages:
+
+| Stage | When |
+| --- | --- |
+| Designed | `designs` has a web link, or `"designed": true` |
+| Built | the ladder says built or higher |
+| Tested | the ladder says tested or higher |
+| Validated | the ladder says validated (a UX or persona review lists it) |
+
+The toolbar shows the chosen version's progress: done ÷ capabilities in that version. Its panel switches version (the choice is remembered per viewer), shows each stage's count, and can show only that version or light up what's not done. The build prints every version's progress too.
+
 ## Persona looks
 
 - `style` (hair): `bob`, `long`, `wavy`, `short`, `receding` or `none`
@@ -108,6 +126,7 @@ It reports as errors:
 - a colour that isn't 6-digit hex
 - a ladder without exactly six steps
 - a start level outside 1–4
+- a capability `version` that isn't in `versions`, or two versions with the same name
 
 Its warnings cover:
 - missing descriptions

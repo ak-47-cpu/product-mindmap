@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 (2026-12-24)
+
+- **Progress per version.** A toolbar bar shows how much of the chosen version is done. Done means designed, built, tested and validated, all four. Its panel switches version (remembered per viewer), counts each stage, and can show only that version or light up what's left. The build prints each version's progress.
+- **Versions.** A map has `versions` (default `MVP` and `v1`); a capability's `version` places it, and without one it's in the first. The check rejects unknown or repeated versions.
+- **Designed** counts from a design link, or `"designed": true` when the design has no link.
+- Intake: the Product brief has a Versions field, and the Capability form has Version and "Designed without a link?". An unknown version is listed as an intake problem.
+- Detail cards show the version and a ✓ Done tag.
+- A persona marked `"confidence": "assumed"` now says "An invented persona, not a real person." under its source and in its exported profile, instead of calling every persona a research persona.
+- Exported persona profiles end with exactly one newline, so end-of-file checks pass.
+- `publish.sh` can publish big maps: the headless run may split a file whose data line is too long to read in one go.
+
 ## 1.0.1 (2026-12-20)
 
 - Published the skill on GitHub under the MIT license.

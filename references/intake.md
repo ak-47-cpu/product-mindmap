@@ -34,6 +34,8 @@ These need to match exactly, since the converter reads them.
 | Promises | `Title \| text` |
 | Tickets | `#123`, an issue URL, or `title \| status \| tested` for work tracked elsewhere |
 | Designs | `label \| URL` |
+| Versions (brief) | `name \| note (optional)`, in order. Empty means MVP and v1 |
+| Version (capability) | one name from the brief's Versions. Empty means the first. An unknown name is listed as an intake problem and counts in the first |
 | Jobs | `job \| capability-id, capability-id` |
 | Steps | `step title \| story \| capability-id, capability-id` |
 | Colours | `skin \| hair \| bubble` (hex) |
