@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 (2026-12-24)
+
+- The progress panel says "milestone" and explains how capabilities are placed when the versions come from milestones.
+
 ## 1.3.0 (2026-12-24)
 
 - **Milestones are the versions.** When a project's tickets have milestones, the map's versions are those milestones, by due date, and a capability sits in the milestone where its last ticket lands. Capabilities with no milestone go in "No milestone". Without milestones, the default stays MVP and v1; a `versions` list still overrides both.

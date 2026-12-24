@@ -140,7 +140,7 @@ export function versionsOf(map) {
   const ms = milestonesOf(map)
   if (!ms) return DEFAULT_VERSIONS.map((name) => ({ name }))
   const rest = allCaps(map).some((c) => !c.version && !ticketMilestones(c).length)
-  return [...ms.map((name) => ({ name, note: "Milestone" })), ...(rest ? [{ name: NO_MILESTONE, note: "Capabilities whose tickets have no milestone yet" }] : [])]
+  return [...ms.map((name) => ({ name })), ...(rest ? [{ name: NO_MILESTONE, note: "Capabilities whose tickets have no milestone yet" }] : [])]
 }
 export function versionOf(cap, map) {
   if (cap.version) return cap.version
@@ -323,6 +323,7 @@ export function pageData(map) {
     options: deepMerge(OPTIONS, map.options ?? {}),
     ladder: ladder.map((s) => [s.label, s.meaning]),
     versions: versionsOf(map).map((v) => ({ name: v.name, note: v.note ?? "" })),
+    versionSource: explicitVersions(map) ? "versions" : milestonesOf(map) ? "milestones" : "default",
     areas: map.areas.map((a, ai) => ({
       id: a.id, name: a.name, q: a.purpose ?? "", color: a.color ?? P.areas[ai % P.areas.length],
       groups: a.groups.map(function group(g) { return {

@@ -390,7 +390,7 @@ const counts=list=>{const c=[0,0,0,0,0,0];list.forEach(o=>c[o.lvl]++);return c};
 let MODE="area";const OPEN=new Set();const UI={cm:new Set(),mock:new Set(),more:new Set()};
 const F={lv:new Set(),chk:new Set(),q:"",pe:null,ver:null,left:false};
 // Progress counts against one version at a time, or it would never end. The choice is remembered per viewer.
-const VERS=DATA.versions,VKEY="pm-version:"+NAME;
+const VERS=DATA.versions,MS=DATA.versionSource==="milestones",VKEY="pm-version:"+NAME;
 let SEL=(()=>{try{const v=localStorage.getItem(VKEY);if(VERS.some(x=>x.name===v))return v}catch(e){}return VERS[0].name})();
 const isDone=o=>o.dz&&o.lvl>=5;
 const STAGES=[["Designed",o=>o.dz,"var(--lb1)"],["Built",o=>o.lvl>=3,"var(--lb3)"],["Tested",o=>o.lvl>=4,"var(--lb4)"],["Validated",o=>o.lvl>=5,"var(--lb5)"]];let conn=OPT.connections!==false,hot=-1;
@@ -658,12 +658,12 @@ function openMatches(){const hits=ALL.filter(match);if(MODE==="journey"&&!hits.s
 function renderProgress(){const list=ALL.filter(o=>o.v===SEL),n=list.length,done=list.filter(isDone).length,pct=n?Math.round(100*done/n):0,V=VERS.find(x=>x.name===SEL)||{};
  const bar=(p,c,cls="")=>`<span class="pbar ${cls}"${c?` style="--c:${c}"`:""}><i style="width:${p}%"></i></span>`;
  const b=document.getElementById("prog-btn");b.innerHTML=`<b>${esc(SEL)}</b>${bar(pct)}${pct}% done`;b.title=`${done} of ${n} ${SEL} capabilities are designed, built, tested and validated`;
- document.getElementById("progress").innerHTML=`<h4>Progress against a version</h4>
+ document.getElementById("progress").innerHTML=`<h4>Progress against ${MS?"a milestone":"a version"}</h4>
   <div class="chips" role="group" aria-label="Version">${VERS.map(v=>{const l=ALL.filter(o=>o.v===v.name),d=l.filter(isDone).length;return `<button class="fchip" data-ver="${esc(v.name)}" aria-pressed="${v.name===SEL}">${esc(v.name)} · ${l.length?Math.round(100*d/l.length):0}%</button>`}).join("")}</div>
   ${bar(pct,null,"big")}<p class="sum"><b>${pct}%</b>${done} of ${n} ${esc(SEL)} capabilities done</p>${V.note?`<p class="vnote">${esc(V.note)}</p>`:""}
   ${STAGES.map(([t,f,c])=>{const k=list.filter(f).length;return `<div class="stg"><span>${t}</span>${bar(n?100*k/n:0,c)}<span>${k} of ${n}</span></div>`}).join("")}
   <div class="dbtns"><button class="sbtn" data-act="vonly" aria-pressed="${F.ver===SEL&&!F.left}">Show only ${esc(SEL)}</button>${n>done?`<button class="sbtn" data-act="vleft" aria-pressed="${F.ver===SEL&&F.left}">✨ Light up the ${n-done} not done</button>`:""}</div>
-  <p class="how">Done means designed, built, tested and validated, all four. Capabilities without a version are in ${esc(VERS[0].name)}. To add a version, list it under <code>versions</code> in the map JSON (or the Product brief's Versions field), then give capabilities that version.</p>`}
+  <p class="how">Done means designed, built, tested and validated, all four. ${MS?`The milestones come from the tracker, by due date. Each capability sits in the milestone where its last ticket lands.`:`Capabilities without a version are in ${esc(VERS[0].name)}. To add a version, list it under <code>versions</code> in the map JSON (or the Product brief's Versions field), then give capabilities that version.`}</p>`}
 function renderChrome(){
  document.querySelector('[data-act="conn"]').hidden=MODE!=="area"||!DATA.rel.length;
  document.getElementById("lvls").innerHTML=LVL[MODE].map((n,i)=>`<button data-lvl="${i+1}" aria-pressed="${LEVEL===i+1}"><b>${i+1}</b>${n}</button>`).join("");
