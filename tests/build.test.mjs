@@ -236,3 +236,14 @@ test("milestones become the versions: tracker order, a capability in its last ti
   m.areas[0].groups[0].capabilities.push({ ...cap("odd", "Alpha"), version: "Zeta" })
   assert.match(check(m).errors.join("\n"), /version "Zeta" isn't in versions/)
 })
+
+test("a product's own illustrator draws a capability's illustration; without one, there's no How it looks button", () => {
+  const m = tiny()
+  m.areas[0].groups[0].capabilities[0].illustration = [["in", "Book the car service"]]
+  assert.deepEqual(pageData(m).areas[0].groups[0].items[0].ill, [["in", "Book the car service"]])
+  const with_ = renderPage(m, { overview: false, illustrator: { js: "function illustrate(d,{esc}){return '<i class=\"q\">'+esc(d[0][1])+'</i>'}</script>", css: ".q{color:red}</style>", caption: "Made-up tasks" } })
+  assert.match(with_, /const ILLUSTRATE=\(\(\)=>\{function illustrate/)
+  assert.match(with_, /<style id="illustrator">\.q\{color:red\}<\/style>/, "a stray </style> can't close the block early")
+  assert.doesNotMatch(with_.split("const ILLUSTRATE")[1].split("})();")[0], /<\/script/i)
+  assert.match(renderPage(m, { overview: false }), /const ILLUSTRATE=null;/)
+})

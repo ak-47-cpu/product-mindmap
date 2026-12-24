@@ -74,3 +74,15 @@ There are always six steps, in this order: idea, planned, partly built, built, t
 ## Changing the page itself
 
 Layout, motion and node styles live in `assets/template.html`. That includes column widths (`WID`, `COLS`), the gaps between rows (`GAPY`), the pillow shadows (`--puff*`), and how the sides are split (`sides()`, which balances capabilities clockwise). Edit the template for changes every product should get. Put changes for one product in its JSON.
+
+## Drawn illustrations
+
+A product can draw its own screens instead of linking screenshots. Write a script that defines `function illustrate(data, { esc })` and returns HTML, plus a stylesheet, and name them in the map:
+
+```jsonc
+"illustrator": { "js": "map-illustrations.js", "css": "map-illustrations.css", "caption": "Drawn with made-up tasks." }   // paths relative to the map file
+```
+
+Each capability's `illustration` is passed to it as is, in any shape the script understands. The detail card shows **How it looks** when a capability has an `image` or an `illustration` (and an illustrator is set). Always escape text with `esc`. Callers of `renderPage` pass `{ illustrator: { js, css, caption } }` as code instead of paths.
+
+A persona's optional `character` list shows as **Character** on their card.

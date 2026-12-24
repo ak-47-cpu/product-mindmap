@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 (2026-12-24)
+
+- **Drawn illustrations.** A product can supply its own drawing script and styles (`illustrator`); a capability's `illustration` data is drawn under **How it looks**. MonkeyDo uses it for its Soft Clay screens.
+- A persona's `character` list shows on their card.
+
 ## 1.3.1 (2026-12-24)
 
 - The progress panel says "milestone" and explains how capabilities are placed when the versions come from milestones.

@@ -333,7 +333,7 @@ export function pageData(map) {
           return {
             id: c.id, v: versionOf(c, map), dz: isDesigned(c), s: c.status ?? "built", t: c.title, d: c.description ?? "", refs: (c.tickets ?? []).map(ref),
             lvl: ladderLevel({ ...c, hasReviews: rv.length > 0 }), tested: testedCount(c), reviews: rv,
-            story: c.story ?? null, image: safeUrl(c.image), imageCaption: c.imageCaption ?? null,
+            story: c.story ?? null, image: safeUrl(c.image), imageCaption: c.imageCaption ?? null, ill: c.illustration ?? null,
             designs: (c.designs ?? []).map((d) => [d.label, safeUrl(d.url)]).filter(([, u]) => u),
             ...Object.fromEntries(["acceptance", "edgeCases", "metrics", "platforms", "risks", "questions", "notes", "dependsOn", "owner"].filter((k) => c[k] !== undefined).map((k) => [k, c[k]])),
           }
@@ -405,7 +405,11 @@ export function writePersonas(map, dir) {
 const inlineJson = (value) => JSON.stringify(value).replace(/\uFFFD/g, "\\ufffd").replace(/</g, "\\u003c")
 const escHtml = (s) => String(s).replace(/[&<>"\uFFFD]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "\uFFFD": "&#xFFFD;" })[c])
 
-export function renderPage(map, { overview = map.options?.overview !== false } = {}) {
+/** A product's own drawing of how a capability looks: `illustrate(data, { esc })` in `js` returns HTML for a capability's
+ * `illustration` data, styled by `css` (references/customize.md, "Drawn illustrations"). */
+const illustratorScript = (il) => !il?.js ? "const ILLUSTRATE=null;"
+  : `const ILLUSTRATE=(()=>{${il.js.replace(/<\/script/gi, "<\\/script")}\nreturn typeof illustrate==="function"?illustrate:null})();const ILL_CAPTION=${inlineJson(il.caption ?? "")};`
+export function renderPage(map, { overview = map.options?.overview !== false, illustrator = null } = {}) {
   const tpl = fs.readFileSync(TEMPLATE, "utf8")
   const { css, fontsUrl } = themeCss(map)
   const title = map.product.title ?? `${map.product.name} · Mind map`
@@ -423,8 +427,10 @@ export function renderPage(map, { overview = map.options?.overview !== false } =
     MAP_OPEN: overview ? '<div id="mindmap-canvas" role="region" aria-label="Product mind map" hidden>' : "",
     MAP_CLOSE: overview ? "</div>" : "",
     START_VIEW: overview ? `(${startOverview})();` : startMap,
+    ILLUSTRATOR: illustratorScript(illustrator),
+    ILLUSTRATOR_CSS: (illustrator?.css ?? "").replace(/<\/style[^>]*>?/gi, ""),
   }
-  const page = tpl.replace(/\/\*(FONTS_URL|THEME|DATA|START_VIEW)\*\/|<!--(TITLE|OVERVIEW|MAP_OPEN|MAP_CLOSE)-->/g,
+  const page = tpl.replace(/\/\*(FONTS_URL|THEME|DATA|START_VIEW|ILLUSTRATOR|ILLUSTRATOR_CSS)\*\/|<!--(TITLE|OVERVIEW|MAP_OPEN|MAP_CLOSE)-->/g,
     (_, code, markup) => slots[code ?? markup])
   return overview
     ? `<!doctype html>\n<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n${page}</html>\n`
@@ -458,7 +464,9 @@ if (process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(process
   if (args.includes("--check")) { console.log(`OK (${warnings.length} warning(s)).`); process.exit(0) }
   const out = path.resolve(pos[1] ?? file.replace(/\.json$/i, "") + ".html")
   fs.mkdirSync(path.dirname(out), { recursive: true })
-  fs.writeFileSync(out, renderPage(map))
+  // `illustrator: { js, css, caption }` names a drawing script and its styles, relative to the map file.
+  const il = map.illustrator, rel = (p) => fs.readFileSync(path.resolve(path.dirname(file), p), "utf8")
+  fs.writeFileSync(out, renderPage(map, { illustrator: il?.js ? { js: rel(il.js), css: il.css ? rel(il.css) : "", caption: il.caption } : null }))
   const caps = allCaps(map).length
   console.log(`Wrote ${out}: ${map.areas.length} areas, ${caps} capabilities, ${(map.journeys ?? []).length} journeys, ${(map.personas ?? []).length} personas (${warnings.length} warning(s)).`)
   console.log(`Progress (done = designed, built, tested and validated): ${progress(map).map((p) => `${p.name} ${p.done} of ${p.total} (${p.pct}%)`).join(" · ")}.`)

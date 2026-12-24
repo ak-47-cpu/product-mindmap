@@ -29,6 +29,7 @@ One file per product. Only `product.name` and `areas` are required. The overview
         "designed": true,                     // optional: the design is done but has no link in designs
         "designs": [{ "label": "Today, round 2", "url": "https://…" }],
         "image": "https://…/today.png", "imageCaption": "Today on a phone",  // optional "How it looks"
+        "illustration": [["in", "Water the fern"]],  // optional: data a product's own illustrator draws (customize.md)
         "acceptance": ["…"], "edgeCases": ["…"], "metrics": ["…"], "platforms": ["iPhone", "Web"],   // optional detail sections
         "dependsOn": ["rooms"], "risks": ["…"], "questions": ["…"], "notes": "…", "owner": "…"
       }]

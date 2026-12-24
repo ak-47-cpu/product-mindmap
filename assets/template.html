@@ -276,6 +276,7 @@ html.dark .pbar{background:#2c2648}
 .legend .pop span{color:var(--mut)}
 
 .shot{margin-top:10px}
+.drawn{margin-top:10px}.drawn-cap{font-size:11px;color:var(--mut);margin-top:6px}
 .shot img{display:block;width:100%;border-radius:20px;box-shadow:var(--puff-sm)}
 .shot figcaption{font-size:11px;color:var(--mut);margin-top:6px}
 /* night: the dark theme restyles every light surface; light themes never match these rules */
@@ -328,6 +329,7 @@ html.dark .facts b,html.dark .dsec h4,html.dark .sec h4{color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <style id="theme">/*THEME*/</style>
+<style id="illustrator">/*ILLUSTRATOR_CSS*/</style>
 
 <!--OVERVIEW-->
 <!--MAP_OPEN-->
@@ -355,6 +357,7 @@ html.dark .facts b,html.dark .dsec h4,html.dark .sec h4{color:var(--mut)}
 
 <script>
 const DATA=/*DATA*/;
+/*ILLUSTRATOR*/
 const NAME=DATA.product.name,OPT=DATA.options,TH=DATA.theme;
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const hexv=h=>{const n=parseInt(h.slice(1),16);return [n>>16,n>>8&255,n&255]};
@@ -494,6 +497,7 @@ function profileSections(P){const t=P.tech||{};
   +plist("Devices",t.devices)+plist("Apps they live in",t.apps)+plist("Apps they gave up on",t.graveyard,"no")
   +plist("Accessibility",P.accessibility)+plist("Habits",P.habits)+plist("What drives them",P.motivations)
   +((P.personality||[]).length?`<div class="dsec"><h4>Personality</h4><div class="scales">${P.personality.map(x=>`<div><span>${esc(x.scale)}:</span> <b>${esc(x.value)}</b></div>`).join("")}</div></div>`:"")
+  +plist("Character",P.character)
   +(P.goodDay?`<div class="dsec"><h4>A good day</h4><p style="margin:0;line-height:1.5">${esc(P.goodDay)}</p></div>`:"")
   +plist("UI review lens",P.uiLens,"lens")}
 function personaHTML(s){const P=s.P;return `<button class="nb" data-tog="${esc(s.k)}" aria-expanded="${s.open}" aria-label="${esc(P.name)}, ${esc(P.archetype)}">${avatar(P,92)}<h3>${esc(P.name)}</h3><small>${esc(P.archetype)}</small><span class="ptag">${esc(P.tag)}</span></button>`}
@@ -538,8 +542,8 @@ function detailHTML(s){const o=s.o,k=s.k,A=s.A,more=UI.more.has(k),cm=UI.cm.has(
   ${MODE==="journey"?`<div class="dsec"><h4>In the map</h4><div class="chips"><button class="chip" data-goto="${o.pk}/c:${esc(o.id)}" style="--c:${A.c}">${esc(A.name)} › ${esc(o.gname)}</button></div></div>`:""}
   ${o.reviews.length?`<div class="dsec"><h4>Reviews <em>${o.reviews.length}</em></h4><ul>${o.reviews.map(i=>{const r=REV[i];return `<li>${linkOpen(r.url)}<span>${r.kind==="ux"?"👀":"🎭"}</span><span>${esc(r.title)}<small>${r.kind==="ux"?"UX review":"Persona"} · ${esc(r.date)}</small></span>${linkClose(r.url)}</li>`}).join("")}</ul></div>`:""}
   <div class="dsec"><h4>Tickets <em>${o.refs.length}</em></h4>${o.refs.length?`<ul>${refs.map(refLi).join("")}</ul>${o.refs.length>5?`<button class="sbtn" data-ui="more" data-k="${esc(k)}" aria-expanded="${more}" style="margin-top:6px">${more?"Fewer":`${o.refs.length-5} more`}</button>`:""}`:`<p class="warn">No ticket yet. Capture one so this is tracked.</p>`}</div>
-  <div class="dbtns">${o.image?`<button class="sbtn" data-ui="mock" data-k="${esc(k)}" aria-expanded="${mock}">📱 How it looks</button>`:""}${o.designs.map(([l,f])=>`<a class="sbtn" href="${esc(f)}" target="_blank" rel="noopener">🎨 ${esc(l)}</a>`).join("")}<button class="sbtn" data-ui="cm" data-k="${esc(k)}" aria-expanded="${cm}">💬 Comments${ncm?" · "+ncm:""}</button></div>
-  ${mock?`<figure class="shot"><img src="${esc(o.image)}" alt="${esc(o.t)}" loading="lazy">${o.imageCaption?`<figcaption>${esc(o.imageCaption)}</figcaption>`:""}</figure>`:""}
+  <div class="dbtns">${o.image||(o.ill&&ILLUSTRATE)?`<button class="sbtn" data-ui="mock" data-k="${esc(k)}" aria-expanded="${mock}">📱 How it looks</button>`:""}${o.designs.map(([l,f])=>`<a class="sbtn" href="${esc(f)}" target="_blank" rel="noopener">🎨 ${esc(l)}</a>`).join("")}<button class="sbtn" data-ui="cm" data-k="${esc(k)}" aria-expanded="${cm}">💬 Comments${ncm?" · "+ncm:""}</button></div>
+  ${mock&&!o.image&&o.ill&&ILLUSTRATE?`<div class="drawn">${ILLUSTRATE(o.ill,{esc})}${ILL_CAPTION?`<div class="drawn-cap">${esc(ILL_CAPTION)}</div>`:""}</div>`:""}${mock&&o.image?`<figure class="shot"><img src="${esc(o.image)}" alt="${esc(o.t)}" loading="lazy">${o.imageCaption?`<figcaption>${esc(o.imageCaption)}</figcaption>`:""}</figure>`:""}
   ${cm?`<div class="dsec"><ul class="cm-list">${(byCap.get(o.id)||[]).map(c=>cmItem(c,false)).join("")}</ul>${composer(o.id,o.t,k)}</div>`:""}
   <p class="cid">id <code>${esc(o.id)}</code></p>`}
 
