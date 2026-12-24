@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2 (2026-12-24)
+
+- When a map lists its `milestones`, only those are versions; a ticket's other release (such as "cut") still shows on the ticket.
+- Ticket rows show their issue number (#123) when they link an issue or pull request.
+
 ## 1.4.1 (2026-12-24)
 
 - A detail card's Design check agrees with the progress bar: `"designed": true` counts, not only a design link.

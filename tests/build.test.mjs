@@ -247,3 +247,13 @@ test("a product's own illustrator draws a capability's illustration; without one
   assert.doesNotMatch(with_.split("const ILLUSTRATE")[1].split("})();")[0], /<\/script/i)
   assert.match(renderPage(m, { overview: false }), /const ILLUSTRATE=null;/)
 })
+
+test("a listed milestones list is the whole list: another release (a cut label) shows on its ticket but isn't a version", () => {
+  const m = tiny({ milestones: ["R1"] })
+  m.areas[0].groups[0].capabilities = [
+    { id: "a", title: "a", status: "next", description: "d", tickets: [{ title: "t", status: "planned", release: "R1" }] },
+    { id: "b", title: "b", status: "next", description: "d", tickets: [{ title: "u", status: "planned", release: "cut" }] },
+  ]
+  assert.deepEqual(versionsOf(m).map((v) => v.name), ["R1", "No milestone"])
+  assert.equal(pageData(m).areas[0].groups[0].items[1].refs[0].r, "cut")
+})

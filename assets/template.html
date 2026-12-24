@@ -526,7 +526,7 @@ const okUrl=u=>typeof u==="string"&&/^(https?:\/\/|mailto:)/i.test(u);
 const linkOpen=(url,cls="li")=>okUrl(url)?`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">`:`<span class="${cls}">`;
 const linkClose=url=>okUrl(url)?"</a>":"</span>";
 function refLi(r){
- return `<li>${linkOpen(r.url)}${mk(RLV[r.s]??0)}<span>${esc(r.t)}<small>${RL[r.s]||esc(r.s)}${r.x?" · tested ✓":""}${r.r?" · "+esc(r.r):""}</small></span>${linkClose(r.url)}</li>`}
+ return `<li>${linkOpen(r.url)}${mk(RLV[r.s]??0)}<span>${esc(r.t)}<small>${(String(r.url||"").match(/\/(?:issues|pull)\/(\d+)$/)||[])[1]?"#"+String(r.url).match(/(\d+)$/)[1]+" · ":""}${RL[r.s]||esc(r.s)}${r.x?" · tested ✓":""}${r.r?" · "+esc(r.r):""}</small></span>${linkClose(r.url)}</li>`}
 const XS=[["acceptance","Done when"],["edgeCases","Edge cases"],["metrics","How we'll know it works"],["platforms","Platforms"],["risks","Risks"],["questions","Open questions"],["notes","Notes"]];
 function extrasHTML(o){return XS.filter(([k])=>o[k]&&o[k].length).map(([k,h])=>`<div class="dsec"><h4>${h}</h4>${Array.isArray(o[k])?`<ul class="plist">${o[k].map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p style="margin:0;line-height:1.5">${esc(o[k])}</p>`}</div>`).join("")
  +((o.dependsOn||[]).length?`<div class="dsec"><h4>Depends on</h4><div class="chips">${o.dependsOn.map(id=>BYID.get(id)).filter(Boolean).map(q=>`<button class="chip" data-goto="${q.pk}/c:${esc(q.id)}" style="--c:${AREAS[q.ai].c}">${mk(q.lvl)}${esc(q.t)}</button>`).join("")}</div></div>`:"")

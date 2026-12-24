@@ -124,29 +124,33 @@ export function ladderLevel(cap) {
 // 3. Neither: "MVP" (everything on the map) and "v1" to move things into.
 export const DEFAULT_VERSIONS = ["MVP", "v1"]
 export const NO_MILESTONE = "No milestone"
-const ticketMilestones = (cap) => [...new Set((cap.tickets ?? []).filter((t) => !t.bug && t.status !== "dropped" && t.release).map((t) => String(t.release)))]
+// When the map lists its milestones, only those count; any other release (a "cut" label, say) still shows on its ticket.
+const ticketMilestones = (cap, map) => {
+  const listed = map.milestones?.length ? new Set(map.milestones.map(String)) : null
+  return [...new Set((cap.tickets ?? []).filter((t) => !t.bug && t.status !== "dropped" && t.release && (!listed || listed.has(String(t.release)))).map((t) => String(t.release)))]
+}
 const explicitVersions = (map) => Array.isArray(map.versions) && map.versions.length > 0
 /** The milestones a map is planned in, in order, or null when it has none (or lists its own versions). */
 export function milestonesOf(map) {
   if (explicitVersions(map)) return null
   const caps = allCaps(map)
-  const listed = new Set((map.milestones ?? []).map(String)), named = new Set(caps.flatMap(ticketMilestones))
+  const listed = new Set((map.milestones ?? []).map(String)), named = new Set(caps.flatMap((c) => ticketMilestones(c, map)))
   const used = new Set([...named, ...caps.map((c) => c.version).filter((v) => v && (listed.has(v) || named.has(v)))])
-  if (!caps.some((c) => ticketMilestones(c).length)) return null
+  if (!caps.some((c) => ticketMilestones(c, map).length)) return null
   return [...new Set([...(map.milestones ?? []).map(String), ...used])].filter((m) => used.has(m) && m !== NO_MILESTONE)
 }
 export function versionsOf(map) {
   if (explicitVersions(map)) return map.versions.map((v) => (typeof v === "string" ? { name: v } : { name: v?.name, note: v?.note }))
   const ms = milestonesOf(map)
   if (!ms) return DEFAULT_VERSIONS.map((name) => ({ name }))
-  const rest = allCaps(map).some((c) => !c.version && !ticketMilestones(c).length)
+  const rest = allCaps(map).some((c) => !c.version && !ticketMilestones(c, map).length)
   return [...ms.map((name) => ({ name })), ...(rest ? [{ name: NO_MILESTONE, note: "Capabilities whose tickets have no milestone yet" }] : [])]
 }
 export function versionOf(cap, map) {
   if (cap.version) return cap.version
   const ms = milestonesOf(map)
   if (!ms) return versionsOf(map)[0].name
-  const mine = ticketMilestones(cap).map((m) => ms.indexOf(m)).filter((i) => i >= 0)
+  const mine = ticketMilestones(cap, map).map((m) => ms.indexOf(m)).filter((i) => i >= 0)
   return mine.length ? ms[Math.max(...mine)] : NO_MILESTONE
 }
 /** Designed: a design file is linked, or `designed: true` says the design was done somewhere without a link. */
