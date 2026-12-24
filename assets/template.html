@@ -9,7 +9,7 @@
 :root{
   --bg:#fbf6f2; --ink:#3e3552; --mut:#857b98; --line:#ece3f1;
   --g1:#ffd4e4; --g2:#d0ecff; --g3:#d3f3e1; --g4:#e4d9ff; --r1:#ffdcec; --r2:#e6ccff; --r3:#c9defc;
-  --acc:#7c62e6; --acc2:#a78bfa; --acc-ink:var(--acc-ink); --acc-soft:var(--acc-soft); --acc-line:var(--acc-line);
+  --acc:#7c62e6; --acc2:#a78bfa; --acc-ink:#5b44c7; --acc-soft:#ece4ff; --acc-line:#b39dfb;
   --lb0:#b9a8ea; --lb1:#82b6f0; --lb2:#f5c04f; --lb3:#62c993; --lb4:#55c3ce; --lb5:#ef82ac;
   --lb0d:#9686c9; --lb1d:#5e93cf; --lb2d:#d29c2d; --lb3d:#40a671; --lb4d:#36a0ab; --lb5d:#cc608a;
   --lv0:#dcd2f3; --lv0i:#7a6ca6; --lv1:#c0dcfc; --lv1i:#3d6dad; --lv2:#ffdb8f; --lv2i:#9a630a;
@@ -42,9 +42,12 @@ button{font:inherit;color:inherit}
 .knob{position:absolute;right:-15px;top:50%;margin-top:-15px;min-width:30px;height:30px;padding:0 7px;border-radius:999px;display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:13px;color:var(--ci,var(--acc-ink));
   background:radial-gradient(circle at 35% 28%,#fff 0 30%,var(--c,#efe8ff) 100%);box-shadow:var(--puff-sm)}
 .left .knob{right:auto;left:-15px}
-.dim{opacity:.22;filter:saturate(.5)}
-.node.hit .nb{box-shadow:0 0 0 4px var(--acc-line),var(--puff)}
-.mcount{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--acc-soft);color:var(--acc-ink);font-size:11.5px;font-weight:800}
+/* filtering: what matches stays bright and says how many; everything with no match fades back */
+.node.dim>*,.persona.anti.dim .nb{opacity:.2;filter:saturate(.2);transition:opacity .2s}
+.node.hit .nb{box-shadow:0 0 0 3px var(--acc),0 0 0 8px var(--acc-soft),var(--puff)}
+.node.has-hit .nb{box-shadow:0 0 0 2.5px var(--acc),var(--puff)}
+html.filtering :is(.area,.group,.journey,.step):not(.dim) .nb>small,html.filtering :is(.area,.group,.journey,.step):not(.dim) .sbar{opacity:.4}
+.mcount{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:var(--acc);color:#fff;font-family:var(--font);font-size:12px;font-weight:800;vertical-align:2px;box-shadow:var(--puff-sm)}
 
 .root .nb{width:210px;height:210px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:18px;
   background:radial-gradient(circle at 34% 26%,#fff 0 12%,var(--r1) 38%,var(--r2) 72%,var(--r3) 100%);
@@ -224,9 +227,29 @@ button{font:inherit;color:inherit}
 .pop{position:fixed;z-index:31;padding:14px 16px;border-radius:24px;background:rgba(255,253,251,.96);box-shadow:0 24px 50px -18px rgba(90,60,140,.45),var(--puff-sm);max-width:min(420px,calc(100% - 24px))}
 .pop h4{margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
 .pop .chips+h4{margin-top:12px}
-.fchip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 6px;border-radius:999px;font-size:12px;font-weight:800;background:linear-gradient(165deg,#fff,var(--c,#f5eef7) 160%);box-shadow:var(--puff-sm)}
-.fchip[aria-pressed="true"]{box-shadow:var(--puff-in),0 0 0 2px var(--acc-line)}
-.fchip .mk{width:16px;height:16px;font-size:9px}
+/* filter chips: unpicked ones are flat outlines; a picked one is solid, ringed and ticked */
+.fchip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 7px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--mut);background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
+.fchip:hover{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--acc-line)}
+.fchip:focus-visible{outline:2px solid var(--acc-line);outline-offset:2px}
+.fchip .mk{width:16px;height:16px;font-size:9px;opacity:.75}
+.fchip[aria-pressed="true"]{background:var(--c,var(--acc-soft));color:var(--ci,var(--acc-ink));font-weight:800;box-shadow:0 0 0 2px var(--ci,var(--acc)),var(--puff-sm)}
+.fchip[aria-pressed="true"] .mk{opacity:1}
+.fchip[aria-pressed="true"]::before{content:"✓";font-weight:900;margin-left:3px}
+.fchip.plain{padding-left:12px}
+.pop h4 em{font-style:normal;font-weight:700;letter-spacing:0;text-transform:none;color:var(--mut);opacity:.8}
+#filters .chips+h4{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ffoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.ffoot b{font-family:var(--disp);font-size:16px}
+/* the Filter button says when filters are on, and how many */
+.tbtn.on{background:var(--acc);color:#fff;box-shadow:var(--puff-sm)}
+.tbtn.on[aria-expanded="true"]{background:var(--acc-ink)}
+.tbtn .n{display:inline-block;margin-left:6px;min-width:18px;padding:0 6px;border-radius:999px;background:#fff;color:#2a2340;font-size:11px;text-align:center}
+/* the match bar: one removable chip per filter, so it always says what is filtered */
+.rm{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:4px 6px 4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:var(--c,var(--acc-soft));color:var(--ci,var(--acc-ink));box-shadow:0 0 0 1.5px var(--ci,var(--acc-line));white-space:nowrap}
+.rm i{font-style:normal;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.7);font-size:11px}
+.rm:hover i{background:#fff}.rm:focus-visible{outline:2px solid var(--acc)}
+.mb-j{font-size:12px;color:var(--mut);font-weight:700}
+.mb-n{white-space:nowrap}.mb-n b{font-family:var(--disp);font-size:17px}
 #filters{top:76px;right:12px}
 /* progress: how much of the chosen version is done (designed, built, tested and validated) */
 .prog{display:inline-flex;align-items:center;gap:8px}
@@ -246,7 +269,7 @@ button{font:inherit;color:inherit}
 #progress code{font-size:11px;padding:1px 5px;border-radius:6px;background:var(--acc-soft);color:var(--acc-ink)}
 html.dark .pbar{background:#2c2648}
 #cmpop{top:76px;right:12px;width:380px;max-height:70%;overflow:auto}
-.matchbar{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;gap:8px;align-items:center;padding:8px 10px 8px 16px;border-radius:999px;background:rgba(255,253,251,.94);box-shadow:var(--puff-sm);font-size:13px;font-weight:700}
+.matchbar{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px);padding:8px 10px 8px 16px;border-radius:28px;background:rgba(255,253,251,.97);box-shadow:var(--puff),0 0 0 2px var(--acc-line);font-size:13px;font-weight:700}
 .legend{position:fixed;z-index:29;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
 .legend .pop{position:static;margin-bottom:8px;display:grid;gap:6px;font-size:12.5px}
 .legend .pop div{display:flex;gap:8px;align-items:center}
@@ -263,6 +286,12 @@ html.dark{color-scheme:dark;
 html.dark #stage{background:radial-gradient(circle,rgba(190,170,255,.10) 1.2px,transparent 1.6px) 0 0/26px 26px,radial-gradient(40% 30% at 8% 10%,var(--g1),transparent 70%),radial-gradient(38% 30% at 92% 12%,var(--g2),transparent 70%),radial-gradient(45% 35% at 80% 80%,var(--g3),transparent 70%),radial-gradient(40% 30% at 12% 85%,var(--g4),transparent 70%),var(--bg)}
 html.dark .tb{background:rgba(38,33,60,.86)}
 html.dark .pop,html.dark .matchbar{background:rgba(36,31,57,.97)}
+html.dark .pop .fchip{background:transparent}
+html.dark .pop .fchip[aria-pressed="true"]{background:color-mix(in srgb,var(--ci,var(--acc)) 45%,#2f2949);color:#fff;box-shadow:0 0 0 2px var(--ci,var(--acc))}
+html.dark .rm{background:color-mix(in srgb,var(--ci,var(--acc)) 40%,#2f2949);color:#fff}
+html.dark .tb .tbtn.on{background:var(--acc);color:#fff}html.dark .tb .tbtn.on[aria-expanded="true"]{background:var(--acc);box-shadow:var(--puff-in),0 0 0 2px var(--acc-line)}
+html.dark .node.dim>*,html.dark .persona.anti.dim .nb{opacity:.12}
+html.dark .rm i{background:rgba(0,0,0,.25)}
 html.dark .root .nb{background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.28) 0 10%,var(--r1) 38%,var(--r2) 72%,var(--r3) 100%);box-shadow:inset -14px -18px 30px rgba(0,0,0,.35),inset 10px 10px 22px rgba(255,255,255,.12),0 30px 50px -22px rgba(0,0,0,.8)}
 html.dark .area .nb,html.dark .journey .nb,html.dark .hood .nb{background:linear-gradient(160deg,#352f55 0%,var(--soft) 55%,var(--c) 160%)}
 html.dark .group .nb,html.dark .step .nb,html.dark .persona .nb{background:linear-gradient(165deg,#322c50 0%,var(--soft) 70%,var(--c) 170%)}
@@ -294,7 +323,8 @@ html.dark .rel-lab rect{fill:#2a2543}html.dark .rel-lab text{fill:var(--ink)}
 html.dark .persona.anti .nb{box-shadow:var(--puff-sm),inset 0 0 0 2px rgba(200,190,230,.25)}
 html.dark .persona.anti .ptag{background:#3a3456;color:#bdb4d6}
 html.dark .facts b,html.dark .dsec h4,html.dark .sec h4{color:var(--mut)}
-@media (max-width:760px){.brand{display:none}.tb{border-radius:24px}#filters,#cmpop,#progress{top:auto;bottom:70px;left:12px;right:12px;width:auto;max-width:none}}
+@media (max-width:760px){.matchbar{left:12px;right:12px;transform:none;max-width:none;justify-content:flex-start;border-radius:22px;padding:8px 10px;gap:6px}html.filtering #filters,html.filtering #progress{bottom:118px}html.filtering .legend{display:none}}
+@media (max-width:760px){.brand{display:none}.tb{border-radius:24px}#filters,#cmpop,#progress{top:auto;bottom:70px;max-height:60vh;overflow:auto;background:var(--bg);left:12px;right:12px;width:auto;max-width:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <style id="theme">/*THEME*/</style>
@@ -355,18 +385,21 @@ const counts=list=>{const c=[0,0,0,0,0,0];list.forEach(o=>c[o.lvl]++);return c};
 
 // ---------- state ----------
 let MODE="area";const OPEN=new Set();const UI={cm:new Set(),mock:new Set(),more:new Set()};
-const F={lv:new Set(),ang:null,q:"",pe:null,ver:null,left:false};
+const F={lv:new Set(),chk:new Set(),q:"",pe:null,ver:null,left:false};
 // Progress counts against one version at a time, or it would never end. The choice is remembered per viewer.
 const VERS=DATA.versions,VKEY="pm-version:"+NAME;
 let SEL=(()=>{try{const v=localStorage.getItem(VKEY);if(VERS.some(x=>x.name===v))return v}catch(e){}return VERS[0].name})();
 const isDone=o=>o.dz&&o.lvl>=5;
 const STAGES=[["Designed",o=>o.dz,"var(--lb1)"],["Built",o=>o.lvl>=3,"var(--lb3)"],["Tested",o=>o.lvl>=4,"var(--lb4)"],["Validated",o=>o.lvl>=5,"var(--lb5)"]];let conn=OPT.connections!==false,hot=-1;
-const ANGLES=[["tested","🧪 Tested"],["reviewed","👀 Reviewed"],["designed","🎨 Designed"],["offj","🧭 Not on a journey"],["untested","Built, never tested"],["noticket","⚠ No ticket"]];
-const angOk={tested:o=>o.tested>0,reviewed:o=>o.reviews.length>0,designed:o=>o.dz,offj:o=>!o.on.length,untested:o=>o.lvl===3,noticket:o=>!o.refs.length};
-const filtering=()=>F.lv.size>0||!!F.ang||!!F.q||!!F.pe||!!F.ver||F.left;
+// Ladder steps match any picked step; every picked check must hold; every kind of filter must hold.
+const HAS=[["designed","Designed"],["reviewed","Reviewed"]],MISSING=[["offj","No journey"],["noticket","No ticket"]];
+const CHK_LABEL={designed:"Designed",reviewed:"Reviewed",offj:"No journey",noticket:"No ticket"};
+const chkOk={reviewed:o=>o.reviews.length>0,designed:o=>o.dz,offj:o=>!o.on.length,noticket:o=>!o.refs.length};
+const activeCount=()=>F.lv.size+F.chk.size+(F.q?1:0)+(F.pe?1:0)+(F.ver?1:0);
+const filtering=()=>activeCount()>0;
 function match(o){
  if(F.lv.size&&!F.lv.has(o.lvl))return false;
- if(F.ang&&!angOk[F.ang](o))return false;
+ for(const k of F.chk)if(!chkOk[k](o))return false;
  if(F.pe&&!TRIED.get(F.pe).has(o.id))return false;
  if(F.ver&&o.v!==F.ver)return false;
  if(F.left&&isDone(o))return false;
@@ -399,7 +432,7 @@ const lad=l=>`<span class="lad" role="img" aria-label="${LV[l][0]}">${LV.map((_,
 function sbar(list){const n=list.length||1,c=counts(list);return `<div class="sbar" role="img" aria-label="${c.map((v,i)=>v?`${v} ${LV[i][0].toLowerCase()}`:"").filter(Boolean).join(", ")}">${[5,4,3,2,1,0].map(i=>c[i]?`<span class="l${i}" style="width:${c[i]/n*100}%"></span>`:"").join("")}</div>`}
 const kidCount=s=>s.kind==="area"?s.A.groups.length:s.kind==="group"?s.G.list.length:s.kind==="journey"?s.J.steps.length:s.kind==="step"?s.S.caps.length:s.kind==="hood"?DATA.rest.length:"";
 const knob=s=>s.kids?`<span class="knob" aria-hidden="true">${s.open?"−":(s.kind==="cap"?"+":"+"+kidCount(s))}</span>`:"";
-const mcount=s=>{if(!filtering())return "";const n=capsUnder(s).filter(match).length;return n?`<span class="mcount">${n} match</span>`:""};
+const mcount=s=>{if(!filtering())return "";const n=capsUnder(s).filter(match).length;return n?`<span class="mcount" title="${n} match the filter">${n}</span>`:""};
 function badges(o){const b=[];
  if(o.tested)b.push(`<span class="badge t" title="Tickets that passed the Test stage">🧪 ${o.tested}</span>`);
  const ux=o.reviews.filter(i=>REV[i].kind==="ux").length,pe=o.reviews.length-ux;
@@ -535,18 +568,19 @@ const world=document.getElementById("world"),svg=document.getElementById("links"
 const EL=new Map(),CUR=new Map();let NODES=[];
 const hueOf=s=>s.kind==="root"?TH.accentLine:s.A?s.A.ln:s.J?s.J.ln:s.P?s.P.ln:"#cdbff0";
 function pathsSVG(nodes){const P=k=>CUR.get(k);let out="";const root=nodes[0];
+ const fd=c=>EL.get(c.k)?.classList.contains("dim")?(DARK?.08:.15):1; // a link into a node with no match fades with it
  const edge=(p,side,inner)=>(side>0)===inner?p.x:p.x+p.w;
- for(const c of root.vis){const p=P(c.k),sd=c.side,ex=edge(p,sd,true),cy=p.y+p.h/2,sy=Math.max(-60,Math.min(60,cy*.2)),o=p.o;
+ for(const c of root.vis){const p=P(c.k),sd=c.side,ex=edge(p,sd,true),cy=p.y+p.h/2,sy=Math.max(-60,Math.min(60,cy*.2)),o=p.o*fd(c);
   const d=`M${sd*40},${sy} C${sd*(R0+INNER*.45)},${sy} ${ex-sd*INNER*.45},${cy} ${ex},${cy}`;
   out+=`<path class="lk-u" d="${d}" stroke-width="14" opacity="${o}"/><path class="lk" d="${d}" stroke="${hueOf(c)}" stroke-width="8" opacity="${o}"/>`}
  for(const s of nodes){if(s.d<1||!s.vis.length)continue;const p=P(s.k),sd=s.side,px=edge(p,sd,false),py=p.y+p.h/2;
-  for(const c of s.vis){const q=P(c.k),qx=edge(q,sd,true),cy=q.y+q.h/2,mx=(px+qx)/2,w=[0,6,4.5,3,3][s.d]||3,o=q.o;
+  for(const c of s.vis){const q=P(c.k),qx=edge(q,sd,true),cy=q.y+q.h/2,mx=(px+qx)/2,w=[0,6,4.5,3,3][s.d]||3,o=q.o*fd(c);
    const d=`M${px},${py} C${mx},${py} ${mx},${cy} ${qx},${cy}`;
    out+=`<path class="lk-u" d="${d}" stroke-width="${w+5}" opacity="${o*.9}"/><path class="lk" d="${d}" stroke="${hueOf(c)}" stroke-width="${w}" opacity="${o*.85}"/>`}}
  for(const n of nodes){if(n.kind==="persona"||n.k==="ghost:personas"){const p=P(n.k),x=p.x+p.w/2,y=p.y+p.h,d=`M${x},${y} C${x},${y+60} ${x*.25},${-root.h/2-50} 0,${-root.h/2+6}`,ghost=!n.P;
-   out+=`<path class="lk-u" d="${d}" stroke-width="9" opacity="${p.o*.8}"/><path class="lk" d="${d}" stroke="${ghost?TH.accentLine:n.P.ln}" stroke-width="4.5" stroke-dasharray="${ghost||n.P.anti?"2 9":"none"}" opacity="${p.o*.8}"/>`}
+   out+=`<path class="lk-u" d="${d}" stroke-width="9" opacity="${p.o*.8*fd(n)}"/><path class="lk" d="${d}" stroke="${ghost?TH.accentLine:n.P.ln}" stroke-width="4.5" stroke-dasharray="${ghost||n.P.anti?"2 9":"none"}" opacity="${p.o*.8*fd(n)}"/>`}
   if(n.k==="why"){const c=P(n.k),d=`M0,${root.h/2-4} C0,${root.h/2+30} 0,${c.y-30} 0,${c.y}`;
-   out+=`<path class="lk-u" d="${d}" stroke-width="11" opacity="${c.o}"/><path class="lk" d="${d}" stroke="${TH.accentLine}" stroke-width="6" opacity="${c.o}"/>`}
+   out+=`<path class="lk-u" d="${d}" stroke-width="11" opacity="${c.o*fd(n)}"/><path class="lk" d="${d}" stroke="${TH.accentLine}" stroke-width="6" opacity="${c.o*fd(n)}"/>`}
   if(n.kind==="pcard"){const c=P(n.k),q=P(n.parent.k),d=`M${q.x+q.w/2},${q.y} C${q.x+q.w/2},${q.y-40} 0,${c.y+c.h+30} 0,${c.y+c.h}`;
    out+=`<path class="lk-u" d="${d}" stroke-width="9" opacity="${c.o}"/><path class="lk" d="${d}" stroke="${n.P.ln}" stroke-width="4.5" opacity="${c.o}"/>`}}
  // Connections between areas curve through the space around the root, from one area's inner edge to the other's.
@@ -573,8 +607,9 @@ const tbH=()=>document.querySelector(".tb").getBoundingClientRect().bottom;
 let raf=0;
 function render(opts={}){const nodes=visible(),seen=new Set();
  for(const s of nodes){seen.add(s.k);let el=EL.get(s.k);if(!el){el=document.createElement("div");el.dataset.k=s.k;world.appendChild(el);EL.set(s.k,el)}
-  const dim=filtering()&&s.kind==="cap"&&!match(s.o),hit=filtering()&&s.kind==="cap"&&match(s.o);
-  el.className=`node ${s.kind==="hoodlist"||s.kind==="pcard"||s.kind==="why"?"detail "+s.kind:s.kind}${dim?" dim":""}${hit?" hit":""}${s.P&&s.P.anti&&s.kind==="persona"?" anti":""}${s.kind==="persona"&&F.pe===s.P.id?" lens":""}`;
+  const fl=filtering(),grp=fl&&["area","group","journey","step"].includes(s.kind)?capsUnder(s).some(match):null;
+  const dim=fl&&(s.kind==="cap"?!match(s.o):s.kind==="hood"||s.kind==="hoodlist"||s.kind==="why"||(s.kind==="persona"&&F.pe!==s.P.id)||grp===false),hit=fl&&s.kind==="cap"&&match(s.o),hasHit=grp===true;
+  el.className=`node ${s.kind==="hoodlist"||s.kind==="pcard"||s.kind==="why"?"detail "+s.kind:s.kind}${dim?" dim":""}${hit?" hit":""}${hasHit?" has-hit":""}${s.P&&s.P.anti&&s.kind==="persona"?" anti":""}${s.kind==="persona"&&F.pe===s.P.id?" lens":""}`;
   el.style.width=WID[s.kind]+"px";
   const A=s.A||s.J||s.P;if(A){el.style.setProperty("--c",A.c);el.style.setProperty("--soft",A.soft);el.style.setProperty("--ci",A.ci)}
   const html=content(s);if(el._h!==html){const f=document.activeElement,fk=f&&el.contains(f)?(f.dataset.tog||f.dataset.ui+f.dataset.k||f.id):null;el.innerHTML=html;el._h=html;
@@ -630,9 +665,24 @@ function renderChrome(){
  document.getElementById("lvls").innerHTML=LVL[MODE].map((n,i)=>`<button data-lvl="${i+1}" aria-pressed="${LEVEL===i+1}"><b>${i+1}</b>${n}</button>`).join("");
  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===MODE));
  const fl=document.getElementById("filters"),c=counts(ALL);
- fl.innerHTML=`<h4>Ladder step</h4><div class="chips">${LV.map(([n],i)=>`<button class="fchip" data-lv="${i}" aria-pressed="${F.lv.has(i)}" style="--c:var(--lv${i})">${mk(i)}${n} · ${c[i]}</button>`).join("")}</div><h4>How it was checked</h4><div class="chips">${ANGLES.map(([k,l])=>`<button class="fchip" data-ang="${k}" aria-pressed="${F.ang===k}">${l} · ${ALL.filter(angOk[k]).length}</button>`).join("")}</div>`;
+ const n=ALL.filter(match).length;
+ const chk=([k,l])=>`<button class="fchip plain" data-chk="${k}" aria-pressed="${F.chk.has(k)}" style="--c:var(--acc-soft);--ci:var(--acc-ink)">${l}</button>`;
+ fl.innerHTML=`<h4>Ladder step <em>· any of</em></h4><div class="chips">${LV.map(([nm],i)=>`<button class="fchip" data-lv="${i}" aria-pressed="${F.lv.has(i)}" style="--c:var(--lv${i});--ci:var(--lv${i}i)">${mk(i)}${nm}</button>`).join("")}</div>
+  <h4>Has <em>· all of</em></h4><div class="chips">${HAS.map(chk).join("")}</div>
+  <h4>Missing <em>· all of</em></h4><div class="chips">${MISSING.map(chk).join("")}</div>
+  <div class="ffoot">${filtering()?`<span>Showing <b>${n}</b> of ${ALL.length}${n?"":" · remove a filter below"}</span>`:`<span style="color:var(--mut)">Pick any to narrow the map.</span>`}</div>`;
+ const fb=document.querySelector('[data-act="filters"]'),ac=activeCount();fb.classList.toggle("on",ac>0);fb.innerHTML=ac?`Filter<span class="n">${ac}</span>`:"Filter";fb.setAttribute("aria-label",ac?`Filter, ${ac} on`:"Filter");
+ document.documentElement.classList.toggle("filtering",filtering());
  renderProgress();
- const mb=document.getElementById("matchbar");if(filtering()){const n=ALL.filter(match).length;mb.hidden=false;mb.innerHTML=`<span>${F.pe?esc(PBYID.get(F.pe).name)+" · ":""}${F.ver?esc(F.ver)+" · ":""}${F.left?"not done · ":""}${n} of ${ALL.length} capabilities match${MODE==="journey"?` · ${ALL.filter(o=>match(o)&&o.on.length).length} on a journey`:""}</span><button class="tbtn" data-act="showmatch">Open them</button><button class="tbtn" data-act="clear">Clear</button>`}else mb.hidden=true;
+ const mb=document.getElementById("matchbar");if(filtering()){
+  const rm=(key,label,st="")=>`<button class="rm" data-rm="${esc(key)}" aria-label="Remove ${esc(label)}"${st}>${esc(label)}<i aria-hidden="true">×</i></button>`,j=w=>`<span class="mb-j">${w}</span>`;
+  const parts=[];
+  if(F.lv.size)parts.push([...F.lv].sort().map(i=>rm("lv:"+i,LV[i][0],` style="--c:var(--lv${i});--ci:var(--lv${i}i)"`)).join(j("or")));
+  for(const k of F.chk)parts.push(rm("chk:"+k,CHK_LABEL[k]));
+  if(F.ver)parts.push(rm("ver",F.left?`${F.ver}, not done`:F.ver));
+  if(F.pe)parts.push(rm("pe",`Used by ${PBYID.get(F.pe).name}`));
+  if(F.q)parts.push(rm("q",`“${F.q}”`));
+  mb.hidden=false;mb.innerHTML=`<span class="mb-n">${n?`<b>${n}</b> of ${ALL.length}`:"<b>Nothing</b> matches, remove one"}</span>${j("·")}${parts.join(j("and"))}${n?`<button class="tbtn" data-act="showmatch">Show the ${n}</button>`:""}<button class="tbtn" data-act="clear">Clear all</button>`}else mb.hidden=true;
  document.getElementById("legend").innerHTML=LV.map(([n,d],i)=>`<div>${mk(i)}<b>${n}</b><span>${d}</span></div>`).join("")+`<div>${lad(4)}<span>the ladder: how far it has climbed</span></div><div><span class="badge t">🧪</span><span>tickets through the Test stage</span></div><div><span class="badge u">👀</span><span>UX reviews</span> <span class="badge p">🎭</span><span>persona try-outs</span></div><div><span class="badge d">🎨</span><span>has a design</span> <span class="badge j">🧭</span><span>journey steps</span></div><div><span class="donetag">✓ Done</span><span>designed, built, tested and validated; the bar in the toolbar counts these for one version</span></div><div><span>Dotted curves around ${esc(NAME)}: areas that work together. Hover an area to read them.</span></div><div><span>Above ${esc(NAME)}: the people it's for. Tap one to meet them and light up what they use.</span></div><div><span>Tap ${esc(NAME)} itself for the why: what it is, where it's going, what it promises.</span></div>`}
 
 // ---------- pan, zoom, pinch ----------
@@ -664,7 +714,8 @@ document.addEventListener("click",e=>{const t=e.target;
  const md=t.closest("[data-mode]");if(md&&md.dataset.mode!==MODE){MODE=md.dataset.mode;for(const el of EL.values())el.remove();EL.clear();CUR.clear();openTo(LEVEL);render({view:true,instant:true});return}
  const fl=t.closest("[data-lv]");if(fl){const i=+fl.dataset.lv;F.lv.has(i)?F.lv.delete(i):F.lv.add(i);render({instant:true});return}
  const vr=t.closest("[data-ver]");if(vr){SEL=vr.dataset.ver;try{localStorage.setItem(VKEY,SEL)}catch(e){}if(F.ver)F.ver=SEL;render({instant:true});return}
- const an=t.closest("[data-ang]");if(an){F.ang=F.ang===an.dataset.ang?null:an.dataset.ang;render({instant:true});return}
+ const ck=t.closest("[data-chk]");if(ck){const k=ck.dataset.chk;F.chk.has(k)?F.chk.delete(k):F.chk.add(k);render({instant:true});return}
+ const rmv=t.closest("[data-rm]");if(rmv){const [kind,v]=rmv.dataset.rm.split(":");if(kind==="lv")F.lv.delete(+v);else if(kind==="chk")F.chk.delete(v);else if(kind==="ver"){F.ver=null;F.left=false}else if(kind==="pe")F.pe=null;else if(kind==="q"){F.q="";document.getElementById("q").value=""}render({instant:true});return}
  const a=t.closest("[data-act]");if(a){const v=a.dataset.act;
   if(v==="filters"){togglePop("filters",a);return}
   if(v==="setup"){togglePop("setup",a);return}
@@ -677,7 +728,7 @@ document.addEventListener("click",e=>{const t=e.target;
   if(v==="zin"){zoomAt(1.2);return}if(v==="zout"){zoomAt(1/1.2);return}
   if(v==="fit"){render({fit:true});return}
   if(v==="showmatch"){openMatches();return}
-  if(v==="clear"){F.lv.clear();F.ang=null;F.q="";F.pe=null;F.ver=null;F.left=false;document.getElementById("q").value="";render({instant:true});return}}
+  if(v==="clear"){F.lv.clear();F.chk.clear();F.q="";F.pe=null;F.ver=null;F.left=false;document.getElementById("q").value="";render({instant:true});return}}
  if(!t.closest(".pop,.tb,.legend")){togglePop("filters",document.querySelector('[data-act="filters"]'),false);togglePop("setup",document.getElementById("setup-btn"),false);togglePop("progress",document.getElementById("prog-btn"),false);document.getElementById("cmpop").hidden=true}});
 stage.addEventListener("pointerover",e=>{const n=e.target.closest(".node.area");const k=n?+n.dataset.k.slice(1):-1;if(k!==hot){hot=k;if(MODE==="area")pathsSVG(NODES)}});
 stage.addEventListener("focusin",e=>{const n=e.target.closest(".node.area");hot=n?+n.dataset.k.slice(1):-1;if(MODE==="area")pathsSVG(NODES)});

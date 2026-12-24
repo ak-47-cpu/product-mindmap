@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1 (2026-12-24)
+
+Filters say what they filter (after a UX and a visual review, three rounds).
+- The match bar lists every active filter as a removable chip, joined by "or" and "and": ladder steps, checks, search, persona and version. "Show the N" fits the results into view; "Clear all" removes everything.
+- The Filter button turns solid with a count while any filter is on.
+- Everything with no match fades back at every level: areas, groups, journey steps, links, under the hood, the why card and personas (except the one lighting up the map). Matching groups get a ring and a count badge.
+- The panel is calmer: "Ladder step · any of", "Has · all of" (Designed, Reviewed) and "Missing · all of" (No journey, No ticket). No static counts, no emoji, no second "Tested", no "Built, never tested" (it was the Built step). Unpicked chips are flat outlines; picked ones are solid with a ✓.
+- Fixed: the accent colours at the page root pointed at themselves, so themes without their own values lost every ring and active state. Dark-theme buttons and chips now keep their picked state.
+- On phones the panel is opaque and sits above the match bar.
+
 ## 1.1.0 (2026-12-24)
 
 - **Progress per version.** A toolbar bar shows how much of the chosen version is done. Done means designed, built, tested and validated, all four. Its panel switches version (remembered per viewer), counts each stage, and can show only that version or light up what's left. The build prints each version's progress.

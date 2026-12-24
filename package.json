@@ -1,6 +1,6 @@
 {
   "name": "product-mindmap",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "license": "MIT",
   "private": true,
   "description": "A Claude Code skill: a soft, pastel, pannable mind map of a product, fed from GitHub issues and refreshed on every release.",
