@@ -1,0 +1,223 @@
+#mindmap-overview-shell {
+  min-height: 820px;
+  --ov-paper: color-mix(in srgb, var(--bg), var(--ink) 3%);
+  --ov-border: color-mix(in srgb, var(--ink), var(--bg) 82%);
+  --ov-copy: color-mix(in srgb, var(--ink), var(--bg) 20%);
+  --ov-card: color-mix(in srgb, var(--bg), var(--ink) 2%);
+}
+.ov-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  background: var(--ov-paper);
+  border-bottom: 1px solid var(--ov-border);
+}
+.ov-wrap { width: min(calc(100% - 64px), 1250px); margin-inline: auto }
+.ov-header .ov-wrap {
+  display: flex;
+  min-height: 68px;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.ov-brand {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 800 23px/1.16 var(--disp);
+}
+.ov-brand span { margin-right: 8px }
+.ov-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 7px 15px;
+  gap: 8px;
+  border-radius: 22px;
+  color: var(--ink);
+  background: var(--acc-soft);
+  text-decoration: none;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: var(--puff-sm);
+}
+.ov-action:hover { box-shadow: var(--puff) }
+.ov-back { background: var(--ov-card) }
+#mindmap-canvas #brand { display: none }
+#mindmap-canvas .tb { top: calc(var(--ov-height, 68px) + env(safe-area-inset-top, 0px) + 12px) }
+#mindmap-canvas #setup { top: calc(var(--ov-height, 68px) + 76px) }
+@media (min-width: 761px) {
+  #mindmap-canvas :is(#filters,#cmpop) { top: calc(var(--ov-height, 68px) + 76px) }
+}
+#product-overview {
+  position: fixed;
+  inset: var(--ov-height, 68px) 0 0;
+  overflow: auto;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--ink), transparent 91%) 1px, transparent 1.5px) 0 0 / 24px 24px,
+    radial-gradient(ellipse at 90% 8%, color-mix(in srgb, var(--g2), transparent 56%), transparent 52%),
+    radial-gradient(ellipse at 6% 0%, color-mix(in srgb, var(--g1), transparent 52%), transparent 55%), var(--bg);
+  font-size: 17px;
+}
+#product-overview > .ov-wrap { padding-block: clamp(28px, 3.6vw, 50px) 44px }
+#product-overview :is(h1,h2,h3,p,ul,ol) { margin: 0 }
+#product-overview :is(h1,h2,h3) { font-family: var(--disp); font-weight: 800; line-height: 1.12 }
+#product-overview h1 { font-size: clamp(44px, 6.5vw, 86px); letter-spacing: -.045em; overflow-wrap: anywhere }
+#product-overview h2 { font-size: clamp(27px, 3vw, 39px); letter-spacing: -.026em }
+#product-overview h3 { font-size: 23px; letter-spacing: -.015em }
+#product-overview section { margin-top: clamp(34px, 4.6vw, 55px); scroll-margin-top: 24px }
+#product-overview p { color: var(--ov-copy); overflow-wrap: anywhere }
+#product-overview a { color: inherit; text-underline-offset: .2em }
+#product-overview :is(a,summary):focus-visible, .ov-action:focus-visible { outline: 2px solid var(--acc); outline-offset: 4px }
+#product-overview section:focus { outline: none }
+#product-overview .ov-intro p { max-width: 70ch; margin-top: 12px; font-size: clamp(18px, 2vw, 23px) }
+#product-overview .ov-example { margin-top: 8px }
+.ov-flow-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px }
+.ov-flow-heading span { font-size: 14px; color: var(--ov-copy); font-weight: 700 }
+#product-overview .ov-cards {
+  display: grid;
+  gap: 18px;
+  list-style: none;
+  padding: 0;
+  margin-top: 20px;
+}
+.ov-flow { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)) }
+.ov-areas { grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)) }
+.ov-cards li {
+  --step-tint: var(--g1);
+  position: relative;
+  border-radius: 26px;
+  padding: 20px;
+  border: 1px solid var(--ov-border);
+  background: linear-gradient(157deg, var(--ov-card) 12%, color-mix(in srgb, var(--step-tint), var(--bg) 52%));
+  box-shadow: var(--puff-sm);
+}
+.ov-cards li:nth-child(4n + 2) { --step-tint: var(--g2) }
+.ov-cards li:nth-child(4n + 3) { --step-tint: var(--g3) }
+.ov-cards li:nth-child(4n + 4) { --step-tint: var(--g4) }
+.ov-flow li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 30px;
+  left: 100%;
+  width: 19px;
+  height: 8px;
+  border-top: 2px dashed var(--acc);
+  border-radius: 55%;
+}
+.ov-step-number {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 19%, var(--ov-card), color-mix(in srgb, var(--step-tint), var(--bg) 14%));
+  box-shadow: var(--puff-sm);
+  font-weight: 800;
+}
+#product-overview .ov-cards p { margin-top: 6px; font-size: 16px }
+#product-overview .ov-cards a { text-decoration: none }
+#product-overview .ov-cards a:hover { text-decoration: underline }
+.ov-cards h3 span { color: var(--acc-ink); font-size: .66em }
+.ov-more { display: inline-block; margin-top: 12px }
+#product-overview .ov-outcome {
+  padding: clamp(17px, 2.5vw, 27px);
+  border-radius: 24px;
+  background: linear-gradient(125deg, var(--ov-card), color-mix(in srgb, var(--g2), var(--bg) 75%));
+  border: 1px solid var(--ov-border);
+  box-shadow: var(--puff-sm);
+}
+#product-overview .ov-outcome p { margin-top: 8px }
+.ov-outcome details { margin-top: 12px }
+.ov-outcome summary { cursor: pointer; font-weight: 800 }
+#product-overview .ov-outcome ul { margin-top: 8px; padding-left: 22px }
+.ov-people, .ov-quadrants { display: grid; gap: 14px; margin-top: 16px }
+.ov-people { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)) }
+.ov-person { display: flex; align-items: center; gap: 12px; margin-bottom: 10px }
+.ov-people article, .ov-quadrant {
+  background: var(--ov-card);
+  border: 1px solid var(--ov-border);
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: var(--puff-sm);
+}
+.ov-quadrants { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.ov-quadrant { background: color-mix(in srgb, var(--g1), var(--bg) 70%) }
+.ov-weaknesses { background: color-mix(in srgb, var(--g2), var(--bg) 70%) }
+.ov-opportunities { background: color-mix(in srgb, var(--g3), var(--bg) 70%) }
+.ov-threats { background: color-mix(in srgb, var(--g4), var(--bg) 70%) }
+#product-overview #overview-strategy ul { padding: 0; list-style: none; margin-top: 10px }
+#overview-strategy li + li { margin-top: 9px }
+.ov-advantages { margin-top: 24px }
+.ov-sources { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; margin-top: 3px }
+#product-overview .ov-evidence, #product-overview footer { margin-top: 20px; font-size: 15px }
+#product-overview footer { padding-top: 14px; border-top: 1px solid var(--ov-border) }
+#product-overview .ov-competition-lead { margin-top: 9px; max-width: 74ch; font-size: 18px }
+.ov-competition-grid { display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr); gap: 22px; margin-top: 22px }
+.ov-rank-panel, .ov-win-panel {
+  min-width: 0;
+  padding: 19px 22px;
+  border: 1px solid var(--ov-border);
+  border-radius: 25px;
+  background: var(--ov-card);
+  box-shadow: var(--puff-sm);
+}
+.ov-win-panel { background: color-mix(in srgb, var(--g2), var(--bg) 76%) }
+#product-overview .ov-rank-list, #product-overview .ov-win-panel ul { padding: 0; list-style: none; margin-top: 10px }
+.ov-rank-row {
+  display: grid;
+  grid-template-columns: 29px minmax(115px, 1.15fr) minmax(50px, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 0;
+  line-height: 1.22;
+}
+.ov-rank-list li + li { border-top: 1px solid var(--ov-border) }
+.ov-rank-row small { display: block; color: var(--ov-copy); font-size: 13px; margin-top: 2px }
+.ov-rank-number { font-weight: 800; color: var(--acc-ink); font-size: 14px }
+.ov-score { font-variant-numeric: tabular-nums; white-space: nowrap }
+.ov-meter { display: block; height: 8px; background: var(--ov-border); border-radius: 8px; overflow: hidden }
+.ov-meter span { display: block; width: var(--fit); height: 8px; border-radius: inherit; background: var(--acc) }
+.ov-target {
+  grid-template-columns: minmax(140px, 1fr) minmax(50px, 1fr) auto;
+  padding: 13px;
+  margin-top: 12px;
+  border-radius: 15px;
+  border: 1px dashed var(--acc);
+  background: var(--acc-soft);
+}
+.ov-target .ov-meter span { background: repeating-linear-gradient(120deg, var(--acc) 0 5px, transparent 5px 8px) }
+.ov-win-panel li { padding: 8px 0 }
+.ov-win-panel li + li { border-top: 1px solid var(--ov-border) }
+#product-overview .ov-win-panel li p { font-size: 16px; margin-top: 3px }
+.ov-score-details { margin-top: 18px }
+#product-overview .ov-rank-note { margin-top: 10px; font-size: 14px }
+.ov-score-details summary { cursor: pointer; width: fit-content; padding: 7px 0; font-weight: 800 }
+#product-overview .ov-score-details .ov-scale { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; padding: 0; list-style: none; margin: 13px 0 }
+.ov-scale li { padding: 12px; border-radius: 12px; background: var(--ov-card); border: 1px solid var(--ov-border); font-size: 14px }
+.ov-score-table { overflow: auto; margin: 14px 0; border: 1px solid var(--ov-border); border-radius: 14px; background: var(--ov-card) }
+.ov-score-table table { border-collapse: collapse; width: 100%; min-width: 730px; font-size: 14px }
+.ov-score-table :is(th,td) { padding: 10px 12px; text-align: left; vertical-align: top }
+.ov-score-table tr + tr, .ov-score-table thead { border-bottom: 1px solid var(--ov-border) }
+.ov-score-table th small { display: block; font-weight: 600 }
+@media (701px <= width <= 960px) {
+  .ov-flow:has(li:nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .ov-flow:has(li:nth-child(5)) li:nth-child(3)::after { display: none }
+}
+@media (max-width: 700px) {
+  .ov-competition-grid { grid-template-columns: 1fr; gap: 14px }
+  .ov-flow { grid-template-columns: repeat(min(var(--columns), 2), minmax(0, 1fr)) }
+  .ov-flow li:nth-child(even)::after { display: none }
+}
+@media (max-width: 560px) {
+  .ov-wrap { width: calc(100% - 32px) }
+  .ov-header .ov-wrap { min-height: 58px }
+  .ov-brand { font-size: 20px }
+  .ov-action { padding-inline: 9px; font-size: 13px }
+  .ov-flow, .ov-quadrants { grid-template-columns: 1fr }
+  .ov-flow li:not(:last-child)::after { display: none }
+  .ov-cards li { padding: 16px }
+  .ov-rank-panel, .ov-win-panel { padding: 15px }
+  .ov-rank-row { gap: 6px }
+}

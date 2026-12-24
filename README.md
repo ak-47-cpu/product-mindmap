@@ -8,6 +8,7 @@ A [Claude Code](https://claude.com/claude-code) skill that turns a product into 
 
 ## What you get
 
+- **An overview from your existing material.** It shows a documented journey, the people and purpose, and a SWOT when the map data includes research. It reuses the same colours and profiles as the detail map, with no images or layout work required.
 - **One self-contained HTML page.** Pan, zoom and pinch. Open the map level by level (areas › groups › capabilities › details), or switch to **By journey**.
 - **The product in the middle**, with areas running clockwise around it, groups nested as deep as you like, and detail cards. Each card holds the story, done when, edge cases, metrics, risks, tickets, reviews and screenshots.
 - **A six-step ladder** on every capability: idea → planned → partly built → built → tested → validated, worked out from your tickets, tests and reviews.
@@ -27,16 +28,21 @@ A [Claude Code](https://claude.com/claude-code) skill that turns a product into 
 
 ## Install
 
-From your project directory, install the skill and build the Fernly sample:
+Install it from GitHub into your agent's skills folder, then build the Fernly sample:
 
 ```bash
 mkdir -p .claude/skills
-git clone --branch v1.0.1 --depth 1 https://github.com/ak-47-cpu/product-mindmap.git .claude/skills/product-mindmap
+git clone --branch v1.2.0 --depth 1 https://github.com/ak-47-cpu/product-mindmap.git .claude/skills/product-mindmap
 skill_dir=.claude/skills/product-mindmap
 node "$skill_dir/scripts/build.mjs" "$skill_dir/examples/fernly.map.json" fernly.html --personas-dir fernly-personas
 ```
 
-Open `fernly.html` in your browser. Use `~/.claude/skills/product-mindmap/` as the installation directory if you want the skill available in all your projects.
+Open `fernly.html` in your browser. The same folder works in any of these places:
+
+- **Claude Code:** `~/.claude/skills/product-mindmap/` (every project) or `<repo>/.claude/skills/product-mindmap/`
+- **Codex:** `~/.agents/skills/product-mindmap/` or `<repo>/.agents/skills/product-mindmap/`
+
+To update, run `git -C <that folder> pull` (or clone the newer tag).
 
 Requirements:
 - **Node 18+.**
@@ -46,9 +52,10 @@ Requirements:
 
 ## Use it
 
-Ask Claude in any project:
+Invoke `$product-mindmap` with a project folder or existing brief, map, or research files. Example requests:
 
-- "Make a mind map of this product." Claude checks the prerequisites, gathers the product from your docs and tickets, builds the page and shows it to you.
+- "Make an overview and mind map from these product files." The skill reads the files, builds the overview and map together, and shows the result.
+- "Add a SWOT and rank the strongest alternatives for the main user journey." The skill uses the project's current research, explains the criteria and weights, and labels any planned target separately.
 - "Set up the mind map intake for owner/repo." This installs five GitHub issue forms (product brief, capability, persona, journey, review), labels, and a workflow, then turns your issues into the map.
 - "Give me Maya's profile for a UI review." You get the persona's file, ready for a reviewer to play.
 
@@ -64,6 +71,7 @@ bash scripts/publish.sh my-map.html [artifact URL]                       # publi
 ```
 
 `examples/fernly.map.json` is a complete sample product (an invented plant-care app), and `examples/intake/` holds the same product as GitHub issues and as markdown.
+Run the self-test to build that sample with and without the fictional strategy fixture.
 
 ## Docs
 

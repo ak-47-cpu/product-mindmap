@@ -12,7 +12,9 @@ Read whatever the product has, in this order:
 5. Persona or research docs, and interview notes: the characters and their jobs.
 6. Release notes and feature flags: what real users actually get.
 
-If the owner can fill forms, prefer the intake (intake.md) over gathering: it keeps statuses live. If the product already keeps a capability or feature list somewhere, convert that instead of starting over, and keep the conversion as a script so the map can be rebuilt.
+Reuse any map JSON or intake the user already has. For a brief, notes or research file, read it and convert its content yourself. Use the project’s documented primary journey first in the list. Preserve the user's Why wording and outcome when present. Move documented SWOT findings and competitive advantages into `strategy`, keeping citations with the relevant findings and labelling planned advantages. If the evidence is thin, the overview will show the available parts. It uses the same material as the map and needs no separate storyboard or artwork.
+
+If the product keeps a capability list in another structured format, keep the conversion as a script so the map can be rebuilt. Use the intake ([intake.md](intake.md)) when the team wants ongoing status from its tracker.
 
 ## Shaping it
 

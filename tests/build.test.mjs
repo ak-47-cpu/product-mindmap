@@ -1,6 +1,8 @@
 // npm test (node --test tests/*.test.mjs): the build's checks, ladder, readiness, safety and outputs.
 import assert from "node:assert/strict"
+import { execFileSync } from "node:child_process"
 import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
@@ -87,6 +89,74 @@ test("the page carries the data safely and fills every placeholder", () => {
   assert.ok(!html.includes("</script><script>x()"))
   assert.ok(!html.includes("�"))
   assert.match(html, new RegExp(`<meta name="generator" content="product-mindmap ${VERSION.replace(/\./g, "\\.")}">`))
+})
+
+test("the existing Fernly file builds an overview without an overview field or artwork", () => {
+  assert.equal(FERNLY.overview, undefined)
+  const html = renderPage(FERNLY)
+  const overview = html.slice(html.indexOf('<main id="product-overview"'), html.indexOf('<div id="mindmap-canvas"'))
+  assert.match(overview, /How it works/)
+  assert.match(overview, /A new plant comes home/)
+  assert.match(overview, /Snap it/)
+  assert.match(overview, /href="#journey\//)
+  assert.match(overview, /Maya/)
+  assert.doesNotMatch(overview, /<img|SWOT/)
+})
+
+test("the CLI builds when the installed skill is reached through a directory link", (t) => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "mindmap-cli-"))
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }))
+  const alias = path.join(temp, "product-mindmap")
+  fs.symlinkSync(path.join(HERE, ".."), alias, process.platform === "win32" ? "junction" : "dir")
+  const out = path.join(temp, "fernly.html")
+  execFileSync(process.execPath, [path.join(alias, "scripts/build.mjs"), path.join(alias, "examples/fernly.map.json"), out])
+  assert.match(fs.readFileSync(out, "utf8"), /<main id="product-overview"/)
+})
+
+test("an incomplete map uses areas and only shows SWOT evidence supplied by the project", () => {
+  const m = tiny({
+    strategy: {
+      strengths: [{ title: "A documented strength", sources: ["study", "unknown", "unsafe"] }],
+      sources: { study: ["Study", "https://example.com/study"], unsafe: ["Unsafe link", "javascript:bad()"] },
+    },
+  })
+  const html = renderPage(m)
+  const overview = html.slice(html.indexOf('<main id="product-overview"'), html.indexOf('<div id="mindmap-canvas"'))
+  assert.match(overview, /href="#area\/a"/)
+  assert.match(overview, /A documented strength/)
+  assert.match(overview, /href="https:\/\/example\.com\/study"/)
+  assert.doesNotMatch(overview, /How it works|Who it’s for|Threats|Unsafe link/)
+})
+
+test("competitive fit ranks released products and keeps a planned target out of that ranking", () => {
+  const comparison = {
+    title: "Compare a documented workflow",
+    criteria: [{ title: "Currency", weight: 2, levels: ["None", "Group", "Personal"] }],
+    target: [{ points: 2, text: "Proposed personal currency" }],
+    products: [
+      { name: "Partial example", cells: [{ points: 1, text: "Group currency" }] },
+      { name: "Full example", cells: [{ points: 2, text: "Personal currency" }] },
+      { name: "Tied example", cells: [{ points: 2, text: "Personal currency" }] },
+    ],
+  }
+  const html = renderPage(tiny({ strategy: { comparison } }))
+  const comparisonHtml = html.slice(html.indexOf('id="overview-comparison"'), html.indexOf('<div id="mindmap-canvas"'))
+  assert.match(comparisonHtml, /Planned target/)
+  assert.match(comparisonHtml, /Full example[\s\S]*?Tied example[\s\S]*?Partial example/)
+  assert.equal((comparisonHtml.match(/#1<\/span>/g) ?? []).length, 2)
+  assert.match(comparisonHtml, /#3<\/span>/)
+  assert.match(comparisonHtml, /4\/4/)
+})
+
+test("the preflight catches inconsistent scoring before publishing an overview", () => {
+  const comparison = {
+    title: "Compare a documented workflow",
+    criteria: [{title: "Currency", weight: 0, levels: ["None", "Group", "Personal"]}],
+    products: [{name: "Example", cells: [{points: 3, text: "Out of scale"}]}],
+  }
+  const {errors} = check(tiny({strategy: {comparison}}))
+  assert.match(errors.join("\n"), /Currency.*weight/)
+  assert.match(errors.join("\n"), /Example.*score.*0, 1, 2 or null/)
 })
 
 test("page data: nested groups, journeys, persona reviews, intake problems and the night theme", () => {

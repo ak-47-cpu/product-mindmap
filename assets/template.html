@@ -1,4 +1,4 @@
-<title>/*TITLE*/</title>
+<!--TITLE-->
 <!-- product-mindmap template. scripts/build.mjs fills the title, fonts, theme and data placeholders from a map JSON. Edit the content in the JSON, the look here. -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +21,7 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+html,body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -329,6 +329,8 @@ html.dark .facts b,html.dark .dsec h4,html.dark .sec h4{color:var(--mut)}
 </style>
 <style id="theme">/*THEME*/</style>
 
+<!--OVERVIEW-->
+<!--MAP_OPEN-->
 <div id="stage" aria-label="Mind map. Drag to move, pinch or Ctrl+scroll to zoom."><div id="world"><svg id="links" aria-hidden="true"></svg></div></div>
 
 <div class="tb" role="toolbar" aria-label="Map controls">
@@ -349,6 +351,7 @@ html.dark .facts b,html.dark .dsec h4,html.dark .sec h4{color:var(--mut)}
 <div class="pop" id="progress" hidden role="dialog" aria-label="Progress"></div>
 <div class="matchbar" id="matchbar" hidden></div>
 <div class="legend"><div class="pop" id="legend" hidden></div><button class="tbtn" data-act="legend" aria-expanded="false">Legend</button></div>
+<!--MAP_CLOSE-->
 
 <script>
 const DATA=/*DATA*/;
@@ -476,6 +479,7 @@ function avatar(pe,size){const L=pe.look,sk=L.skin,dk=mix(sk,"#000000",.1),hr=L.
   ${fr}<circle cx="45" cy="61" r="3.6" fill="#ff8fa3" opacity=".3"/><circle cx="75" cy="61" r="3.6" fill="#ff8fa3" opacity=".3"/>${L.beard?"":mouth}${gl}</svg></span>`}
 const PROMC=TH.promiseColors;
 function whyHTML(W){const H=OPT.whyHeadings;return `<p class="wh">Why ${esc(NAME)}</p><p class="lead">${esc(W.description)}</p>
+  ${W.achievement?`<div class="dsec"><h4>What we achieve</h4><p class="mis">${esc(W.achievement)}</p></div>`:""}
   ${W.vision.length?`<div class="dsec"><h4>${esc(H.vision)}</h4><p class="vis">${esc(W.vision[0])}</p><p class="vsub">${W.vision.slice(1).map(esc).join(" ")}</p></div>`:""}
   <div class="dsec"><h4>${esc(H.mission)}</h4><p class="mis">${esc(W.mission)}</p></div>
   <div class="dsec"><h4>${esc(H.promises)}</h4><div class="prom">${W.promises.map((p,i)=>`<div style="--pc:${PROMC[i%PROMC.length]}"><b>${esc(p.title)}</b>${esc(p.text)}</div>`).join("")}</div></div>
@@ -781,6 +785,5 @@ const RD=DATA.readiness;
 if(RD&&OPT.showSetup!==false){const b=document.getElementById("setup-btn");b.hidden=false;b.textContent=(DATA.intakeProblems||[]).length?`⚠ ${(DATA.intakeProblems).length} · Setup ${RD.score}%`:RD.score===100?"✓ Ready":`Setup ${RD.score}%`;b.classList.add(RD.score>=85?"score-hi":RD.score>=60?"score-mid":"score-lo");
  const IP=DATA.intakeProblems||[];
  document.getElementById("setup").innerHTML=(IP.length?`<h4>Intake problems · ${IP.length}</h4><p style="margin:0 0 4px;font-size:12.5px;color:var(--mut)">These were left out or patched so the map could still build. Fix the issue and it updates.</p>${IP.map(x=>`<div class="rd no"><i>!</i><span>${esc(x.text)}${x.url?` <a href="${esc(x.url)}" target="_blank" rel="noopener">Open the issue →</a>`:""}</span></div>`).join("")}<div style="height:10px"></div>`:"")+`<h4>Map readiness · ${RD.score}%</h4><p style="margin:0 0 4px;font-size:12.5px;color:var(--mut)">What makes this map complete. Close a gap, rebuild, and it updates here.</p>`+RD.items.map(x=>{const u=x.ok==="yes"?null:newIssue(x.template);return `<div class="rd ${x.ok}"><i>${x.ok==="yes"?"✓":x.ok==="part"?"½":"✗"}</i><span><b>${esc(x.item)}</b>${esc(x.detail)}${x.ok==="yes"?"":`<small>${esc(x.fix)}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">Create it →</a>`:""}</small>`}</span></div>`}).join("")}
-openTo(LEVEL);if(OPT.openWhy&&(DATA.why||true))OPEN.add("why");render({start:true,instant:true});
-document.fonts?.ready.then(()=>render({start:true,instant:true}));
+/*START_VIEW*/
 </script>

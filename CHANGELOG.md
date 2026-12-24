@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 (2026-12-24)
+
+Merges the strategy work that was built in a separate copy of the skill (`~/.agents/skills`) on 20 Dec, on top of 1.1.1.
+- The page opens on a visual overview built from the existing map data: walkthrough, people and Why need no new configuration or images. Steps and profiles open the matching place in the map, and Back returns to the same reading position.
+- A SWOT and competitive advantages render when the source has strategy findings, with a scored comparison that ranks sourced workflows against one scenario, keeps planned targets apart from released products, and handles ties and unscored evidence ([strategy.md](references/strategy.md), `examples/fernly-strategy.json`).
+- The build recognises its command when the skill is installed under a symlinked folder.
+- One install for Claude Code and Codex: README shows both folders and how to update.
+
 ## 1.1.1 (2026-12-24)
 
 Filters say what they filter (after a UX and a visual review, three rounds).
