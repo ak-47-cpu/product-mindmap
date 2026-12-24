@@ -23,7 +23,7 @@ One file per product. Only `product.name` and `areas` are required. The overview
         "description": "Today shows the single plant most in need, and the reason.",
         "story": "It says 'Water the monstera…'. I water it. Done.",   // optional, shown as "In their words"
         "tickets": [{ "title": "Pick today's plant", "status": "built", "tested": true, "url": "https://…", "release": "R1" }],
-        "tested": 2,                          // optional override of the count of tested tickets
+        "tested": 2,                          // optional: how many built feature tickets were tested, or true/false by hand
         "level": "validated",                 // optional: set the ladder step by hand (idea…validated)
         "version": "MVP",                     // optional: one of versions; without it, the first version
         "designed": true,                     // optional: the design is done but has no link in designs
@@ -104,7 +104,7 @@ Unless a capability sets `level`, the build places it on the six steps from its 
 | Planned | tickets are planned (or status `next`), and none is built |
 | Partly built | some tickets are built while others are still open, or status isn't `built` yet |
 | Built | status `built`, and no ticket is still open |
-| Tested | built, and at least one ticket has `"tested": true` (or `tested` > 0) |
+| Tested | built, and **every** built feature ticket has `"tested": true` (a capability with one untested part isn't tested). `"tested": true/false` on the capability decides it by hand |
 | Validated | tested, and at least one review lists the capability |
 
 Ticket statuses: `built`, `planned`, `partial`, `idea`, `question`, `parked`, `dropped`. Tickets with `"bug": true` don't count toward the step.

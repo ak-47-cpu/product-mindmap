@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0 (2026-12-25)
+
+- **Tested is stricter.** A capability is tested only when every built feature ticket passed testing, not when one did. `"tested": true/false` decides it by hand; a number still counts tested tickets. Bug tickets count neither way.
+
 ## 1.4.2 (2026-12-24)
 
 - When a map lists its `milestones`, only those are versions; a ticket's other release (such as "cut") still shows on the ticket.

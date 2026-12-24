@@ -6,7 +6,7 @@ import os from "node:os"
 import path from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
-import { check, ladderLevel, milestonesOf, pageData, personaMarkdown, profileGaps, progress, readiness, renderPage, safeUrl, stagesOf, versionOf, versionsOf, VERSION } from "../scripts/build.mjs"
+import { check, isTested, ladderLevel, milestonesOf, pageData, personaMarkdown, profileGaps, progress, readiness, renderPage, safeUrl, stagesOf, versionOf, versionsOf, VERSION } from "../scripts/build.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const FERNLY = JSON.parse(fs.readFileSync(path.join(HERE, "../examples/fernly.map.json"), "utf8"))
@@ -256,4 +256,14 @@ test("a listed milestones list is the whole list: another release (a cut label) 
   ]
   assert.deepEqual(versionsOf(m).map((v) => v.name), ["R1", "No milestone"])
   assert.equal(pageData(m).areas[0].groups[0].items[1].refs[0].r, "cut")
+})
+
+test("tested means every built feature ticket passed testing; bugs don't count either way", () => {
+  const t = (status, tested, bug = false) => ({ title: "x", status, tested, bug })
+  assert.equal(isTested({ tickets: [t("built", true), t("built", false)] }), false, "one untested part")
+  assert.equal(isTested({ tickets: [t("built", true), t("built", true), t("planned", false), t("built", false, true)] }), true)
+  assert.equal(isTested({ tickets: [], tested: true }), true)
+  assert.equal(isTested({ tickets: [t("built", true)], tested: false }), false, "by hand wins")
+  assert.equal(isTested({ tickets: [t("built", false), t("built", false)], tested: 2 }), true, "a count of tested tickets")
+  assert.equal(ladderLevel({ status: "built", tickets: [t("built", true), t("built", false)] }), 3, "built, not yet tested")
 })

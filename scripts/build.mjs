@@ -112,7 +112,7 @@ export function ladderLevel(cap) {
   if (built && (open || cap.status !== "built")) base = 2
   else if (cap.status === "built") base = 3
   else base = open || cap.status === "next" ? 1 : 0
-  if (base === 3 && testedCount(cap) > 0) return cap.hasReviews ? 5 : 4
+  if (base === 3 && isTested(cap)) return cap.hasReviews ? 5 : 4
   return base
 }
 // ---------- versions and progress ----------
@@ -171,7 +171,14 @@ export function progress(map) {
     return { name, total: st.length, designed: n("designed"), built: n("built"), tested: n("tested"), validated: n("validated"), done: n("done"), pct: st.length ? Math.round((100 * n("done")) / st.length) : 0 }
   })
 }
-const testedCount = (cap) => cap.tested ?? (cap.tickets ?? []).filter((t) => t.tested).length
+const testedCount = (cap) => (typeof cap.tested === "number" ? cap.tested : (cap.tickets ?? []).filter((t) => !t.bug && t.tested).length)
+/** Tested: every built feature ticket passed testing, not just one (a capability with a failing part isn't tested).
+ * `"tested": true | false` decides it by hand; a number is how many of its built feature tickets were tested. */
+export function isTested(cap) {
+  if (typeof cap.tested === "boolean") return cap.tested
+  const built = (cap.tickets ?? []).filter((t) => !t.bug && t.status === "built").length
+  return built ? testedCount(cap) >= built : testedCount(cap) > 0
+}
 /** Groups nest: every group may hold capabilities and further groups. */
 export const groupsDeep = (groups = []) => groups.flatMap((g) => [g, ...groupsDeep(g.groups)])
 export const allCaps = (map) => (map.areas ?? []).flatMap((a) => groupsDeep(a.groups).flatMap((g) => g.capabilities ?? []))
@@ -272,7 +279,7 @@ export function readiness(map) {
   const W = map.why ?? {}, P = map.personas ?? [], J = map.journeys ?? [], R = map.reviews ?? []
   const tracked = caps.filter((c) => (c.tickets ?? []).length).length
   const built = caps.filter((c) => c.status === "built" || ["built", "tested", "validated"].includes(c.level))
-  const tested = built.filter((c) => testedCount(c) > 0).length
+  const tested = built.filter(isTested).length
   const onJourney = new Set(J.flatMap((j) => (j.steps ?? []).flatMap((s) => s.capabilities ?? [])))
   const items = [
     { item: "Product brief", ok: grade(W.description && W.vision?.length && W.mission, W.description || W.vision?.length), detail: W.description && W.vision?.length && W.mission ? "description, vision and mission" : "add the two-sentence description, the vision and the mission" },
