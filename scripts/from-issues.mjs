@@ -13,7 +13,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { execFileSync } from "node:child_process"
-import { check, readiness } from "./build.mjs"
+import { check, NO_MILESTONE, readiness, versionsOf } from "./build.mjs"
 
 const args = process.argv.slice(2)
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined }
@@ -21,7 +21,7 @@ const repo = opt("--repo"), file = opt("--file"), dir = opt("--dir"), base = opt
 if (!repo && !file && !dir) { console.error("usage: node from-issues.mjs --repo owner/name | --file issues.json | --dir intake/  [--base base.json] [--out map.json]"); process.exit(2) }
 
 // ---------- read issues ----------
-const FIELDS = "number,title,body,labels,state,stateReason,url"
+const FIELDS = "number,title,body,labels,state,stateReason,url,milestone"
 // The tracker gives ticket status; the intake is the mind map issues. With --dir, the intake is markdown files and the tracker
 // is --repo or --file when given (so "#123" tickets still resolve), else nothing.
 function readTracker() {
@@ -67,7 +67,8 @@ function ticketFromIssue(i) {
   const closed = String(i.state).toUpperCase() === "CLOSED"
   const status = closed ? (String(i.stateReason).toUpperCase() === "NOT_PLANNED" ? "dropped" : "built") : L.some((l) => l === "partial" || l === "in progress") ? "partial" : "planned"
   const rel = (i.labels ?? []).map((l) => (typeof l === "string" ? l : l.name)).find((l) => /^release:/i.test(l))  // keep its case: R1, not r1
-  return { title: i.title, status, tested: L.includes("tested"), bug: L.includes("bug"), url: i.url ?? undefined, ...(rel ? { release: rel.slice(8) } : {}) }
+  const release = rel ? rel.slice(8) : i.milestone?.title  // a release: label wins; else the issue's milestone
+  return { title: i.title, status, tested: L.includes("tested"), bug: L.includes("bug"), url: i.url ?? undefined, ...(release ? { release } : {}) }
 }
 const problems = []   // { text, url }: shown in the build log and on the page's Setup panel
 const problem = (text, url) => problems.push({ text, url: url ?? null })
@@ -106,6 +107,13 @@ for (const l of lines(P["Areas"])) {
 }
 const versions = lines(P["Versions"]).map((l) => { const [name, note] = pipes(l); return note ? { name, note } : name }).filter((v) => (typeof v === "string" ? v : v.name))
 if (versions.length) map.versions = versions
+// The tracker's milestones, by due date (then number): the map's versions when the brief lists none (build.mjs, versionsOf).
+{
+  const seen = new Map()
+  for (const i of tracker) if (i.milestone?.title && !seen.has(i.milestone.title)) seen.set(i.milestone.title, i.milestone)
+  const ms = [...seen.values()].sort((a, b) => (a.dueOn ? Date.parse(a.dueOn) : Infinity) - (b.dueOn ? Date.parse(b.dueOn) : Infinity) || (a.number ?? 0) - (b.number ?? 0))
+  if (ms.length) map.milestones = ms.map((m) => m.title)
+}
 for (const l of lines(P["Connections between areas"])) {
   const [pair, label = "", why = ""] = pipes(l)
   const [from, to] = pair.split(/\s*->\s*/)
@@ -204,7 +212,7 @@ const HEXRE = /^#[0-9a-fA-F]{6}$/
 for (const a of map.areas) if (!a.groups.length) problem(`Area "${a.id}" has no capabilities yet; it shows empty until one is filed.`, products[0]?.url)
 for (const a of map.areas) if (a.color && !HEXRE.test(a.color)) { problem(`Area "${a.id}": colour "${a.color}" isn't a 6-digit hex; using the theme's.`, products[0]?.url); delete a.color }
 { // a capability naming a version the brief doesn't list goes in the first version, and says so
-  const names = (map.versions ?? ["MVP", "v1"]).map((v) => (typeof v === "string" ? v : v.name))
+  const names = versionsOf(map).map((v) => v.name).filter((n) => n !== NO_MILESTONE)
   for (const a of map.areas) (function walk(gs = []) { for (const g of gs) { for (const c of g.capabilities ?? []) if (c.version && !names.includes(c.version)) { problem(`Capability "${c.id}": version "${c.version}" isn't in the product brief's Versions (${names.join(", ")}); it counts in ${names[0]} until it is.`, products[0]?.url); delete c.version } walk(g.groups) } })(a.groups)
 }
 map.connections = map.connections.filter((c) => (areaIds.has(c.from) && areaIds.has(c.to)) || (problem(`Connection "${c.from} -> ${c.to}" names an area that isn't listed; left out.`, products[0]?.url), false))

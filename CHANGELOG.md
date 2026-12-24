@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 (2026-12-24)
+
+- **Milestones are the versions.** When a project's tickets have milestones, the map's versions are those milestones, by due date, and a capability sits in the milestone where its last ticket lands. Capabilities with no milestone go in "No milestone". Without milestones, the default stays MVP and v1; a `versions` list still overrides both.
+- from-issues reads each issue's milestone (a `release:` label still wins) and writes the tracker's milestone order as `milestones`.
+- New `scripts/milestones.mjs` writes that order into a map for projects that fill tickets with their own script (`--check` reports a stale list).
+- Long version names are cut with an ellipsis in the toolbar.
+
 ## 1.2.1 (2026-12-24)
 
 - `"options": { "overview": false }` opens the page straight on the map, for products whose own site already gives the overview.

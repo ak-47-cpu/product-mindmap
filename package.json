@@ -1,6 +1,6 @@
 {
   "name": "product-mindmap",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "license": "MIT",
   "private": true,
   "description": "A reusable agent skill for a visual product overview, interactive mind map, SWOT, and evidence-based comparisons.",

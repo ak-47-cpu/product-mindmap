@@ -57,6 +57,7 @@ These need to match exactly, since the converter reads them.
 | Open | planned |
 | The `tested` label | tested |
 | The `bug` label | a bug (doesn't count toward the ladder) |
+| The issue's milestone | its release, unless a `release:` label says otherwise. The milestones, by due date, become the map's versions (schema.md, "Versions and progress") |
 | A `release:R1` label | its release, shown next to the ticket. Create these labels yourself (`gh label create release:R1`): setup can't know your release names |
 
 A capability set to "auto" is:

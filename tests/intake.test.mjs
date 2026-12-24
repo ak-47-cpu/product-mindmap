@@ -97,3 +97,18 @@ test("the brief's Versions and a capability's Version and Designed fields reach 
   assert.match(map.intakeProblems.map((p) => p.text).join("\n"), /version "v7" isn't in the product brief's Versions/)
   assert.deepEqual(check(map).errors, [])
 })
+
+test("issue milestones become ticket releases and the map's milestones, by due date", () => {
+  const dir = tmp(), f = path.join(dir, "issues.json")
+  fs.writeFileSync(f, JSON.stringify([
+    { number: 1, title: "Mind map · Product brief", labels: L("mindmap:product"), state: "OPEN", url: "https://gh/1", body: md({ "Product name": "M", "Areas": "a | A | p" }) },
+    { number: 2, title: "Capability: X", labels: L("mindmap:capability"), state: "OPEN", url: "https://gh/2", body: md({ "Capability id": "x", "Area id": "a", "Group": "G", "Description": "d", "Tickets": "#10\n#11" }) },
+    { number: 10, title: "Later bit", labels: [], state: "OPEN", url: "https://gh/10", milestone: { number: 2, title: "Launch", dueOn: "2027-03-01T00:00:00Z" } },
+    { number: 11, title: "Early bit", labels: L("release:Beta"), state: "CLOSED", url: "https://gh/11", milestone: { number: 1, title: "Preview", dueOn: "2027-01-01T00:00:00Z" } },
+  ]))
+  const { status, map, log } = fromIssues("--file", f)
+  assert.equal(status, 0, log)
+  assert.deepEqual(map.milestones, ["Preview", "Launch"])
+  assert.deepEqual(allCaps(map)[0].tickets.map((t) => t.release), ["Launch", "Beta"], "a release: label wins over the milestone")
+  assert.deepEqual(check(map).errors, [])
+})

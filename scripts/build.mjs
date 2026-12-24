@@ -116,10 +116,39 @@ export function ladderLevel(cap) {
   return base
 }
 // ---------- versions and progress ----------
-// Every map is planned in versions. With none listed it has two: everything on it is the MVP, and "v1" is there to move things into.
+// Every map is planned in versions, so progress has an end. In order of precedence:
+// 1. `versions` listed in the map.
+// 2. The project's milestones: each ticket's `release` (from-issues reads it from the issue's milestone), in the order of
+//    `milestones` (the tracker's order, by due date), else in the order the tickets first name them. A capability belongs to the
+//    milestone where its last ticket lands, since it is done only when all of them are. One with no milestone goes in "No milestone".
+// 3. Neither: "MVP" (everything on the map) and "v1" to move things into.
 export const DEFAULT_VERSIONS = ["MVP", "v1"]
-export const versionsOf = (map) => (Array.isArray(map.versions) && map.versions.length ? map.versions : DEFAULT_VERSIONS).map((v) => (typeof v === "string" ? { name: v } : { name: v?.name, note: v?.note }))
-export const versionOf = (cap, map) => cap.version ?? versionsOf(map)[0].name
+export const NO_MILESTONE = "No milestone"
+const ticketMilestones = (cap) => [...new Set((cap.tickets ?? []).filter((t) => !t.bug && t.status !== "dropped" && t.release).map((t) => String(t.release)))]
+const explicitVersions = (map) => Array.isArray(map.versions) && map.versions.length > 0
+/** The milestones a map is planned in, in order, or null when it has none (or lists its own versions). */
+export function milestonesOf(map) {
+  if (explicitVersions(map)) return null
+  const caps = allCaps(map)
+  const listed = new Set((map.milestones ?? []).map(String)), named = new Set(caps.flatMap(ticketMilestones))
+  const used = new Set([...named, ...caps.map((c) => c.version).filter((v) => v && (listed.has(v) || named.has(v)))])
+  if (!caps.some((c) => ticketMilestones(c).length)) return null
+  return [...new Set([...(map.milestones ?? []).map(String), ...used])].filter((m) => used.has(m) && m !== NO_MILESTONE)
+}
+export function versionsOf(map) {
+  if (explicitVersions(map)) return map.versions.map((v) => (typeof v === "string" ? { name: v } : { name: v?.name, note: v?.note }))
+  const ms = milestonesOf(map)
+  if (!ms) return DEFAULT_VERSIONS.map((name) => ({ name }))
+  const rest = allCaps(map).some((c) => !c.version && !ticketMilestones(c).length)
+  return [...ms.map((name) => ({ name, note: "Milestone" })), ...(rest ? [{ name: NO_MILESTONE, note: "Capabilities whose tickets have no milestone yet" }] : [])]
+}
+export function versionOf(cap, map) {
+  if (cap.version) return cap.version
+  const ms = milestonesOf(map)
+  if (!ms) return versionsOf(map)[0].name
+  const mine = ticketMilestones(cap).map((m) => ms.indexOf(m)).filter((i) => i >= 0)
+  return mine.length ? ms[Math.max(...mine)] : NO_MILESTONE
+}
 /** Designed: a design file is linked, or `designed: true` says the design was done somewhere without a link. */
 export const isDesigned = (cap) => cap.designed === true || (cap.designs ?? []).some((d) => safeUrl(d.url))
 const hasReviews = (cap, map) => (map.reviews ?? []).some((r) => (r.capabilities ?? []).includes(cap.id))

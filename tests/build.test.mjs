@@ -6,7 +6,7 @@ import os from "node:os"
 import path from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
-import { check, ladderLevel, pageData, personaMarkdown, profileGaps, progress, readiness, renderPage, safeUrl, stagesOf, VERSION } from "../scripts/build.mjs"
+import { check, ladderLevel, milestonesOf, pageData, personaMarkdown, profileGaps, progress, readiness, renderPage, safeUrl, stagesOf, versionOf, versionsOf, VERSION } from "../scripts/build.mjs"
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const FERNLY = JSON.parse(fs.readFileSync(path.join(HERE, "../examples/fernly.map.json"), "utf8"))
@@ -214,4 +214,25 @@ test("the check rejects unknown, repeated and empty versions", () => {
 test("options.overview false opens straight on the map", () => {
   assert.match(renderPage(tiny()), /mindmap-canvas/)
   assert.doesNotMatch(renderPage(tiny({ options: { overview: false } })), /id="mindmap-canvas"/)
+})
+
+test("milestones become the versions: tracker order, a capability in its last ticket's milestone, the rest in No milestone", () => {
+  const cap = (id, ...rels) => ({ id, title: id, status: "next", description: "d", tickets: rels.map((r, i) => ({ title: `${id}${i}`, status: "planned", ...(r ? { release: r } : {}) })) })
+  const m = tiny({ milestones: ["Alpha", "Beta", "Unused", "Gamma"] })
+  m.areas[0].groups[0].capabilities = [cap("a", "Alpha"), cap("ab", "Beta", "Alpha"), cap("g", "Gamma"), cap("none", null), { ...cap("pinned", "Gamma"), version: "Alpha" }]
+  assert.deepEqual(milestonesOf(m), ["Alpha", "Beta", "Gamma"])
+  assert.deepEqual(versionsOf(m).map((v) => v.name), ["Alpha", "Beta", "Gamma", "No milestone"])
+  assert.deepEqual(["a", "ab", "g", "none", "pinned"].map((id) => versionOf(m.areas[0].groups[0].capabilities.find((c) => c.id === id), m)), ["Alpha", "Beta", "Gamma", "No milestone", "Alpha"])
+  assert.deepEqual(progress(m).map((p) => [p.name, p.total]), [["Alpha", 2], ["Beta", 1], ["Gamma", 1], ["No milestone", 1]])
+  assert.deepEqual(check(m).errors, [])
+  // Without a milestones list, the order is the order tickets first name them; a bug or dropped ticket doesn't count.
+  const n = tiny()
+  n.areas[0].groups[0].capabilities = [cap("x", "Two"), cap("y", "One"), { ...cap("z", "Three"), tickets: [{ title: "b", status: "planned", release: "Three", bug: true }] }]
+  assert.deepEqual(versionsOf(n).map((v) => v.name), ["Two", "One", "No milestone"])
+  // Listed versions win over milestones; no milestones at all means MVP and v1.
+  assert.deepEqual(versionsOf({ ...m, versions: ["MVP"] }).map((v) => v.name), ["MVP"])
+  assert.deepEqual(versionsOf(tiny()).map((v) => v.name), ["MVP", "v1"])
+  // A capability can't invent a milestone through its own version.
+  m.areas[0].groups[0].capabilities.push({ ...cap("odd", "Alpha"), version: "Zeta" })
+  assert.match(check(m).errors.join("\n"), /version "Zeta" isn't in versions/)
 })

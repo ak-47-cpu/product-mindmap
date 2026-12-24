@@ -18,7 +18,7 @@ for a in "$@"; do case "$a" in --no-labels) labels=0 ;; *) slug="$a" ;; esac; do
 mkdir -p "$repo_dir/.github/ISSUE_TEMPLATE" "$repo_dir/.github/workflows" "$repo_dir/.mindmap/scripts" "$repo_dir/.mindmap/assets"
 cp "$here"/assets/github/ISSUE_TEMPLATE/mindmap-*.yml "$repo_dir/.github/ISSUE_TEMPLATE/"
 cp "$here/assets/github/workflows/mindmap.yml" "$repo_dir/.github/workflows/mindmap.yml"
-cp "$here"/scripts/{build.mjs,overview.mjs,competition.mjs,from-issues.mjs,refresh.mjs,publish.sh} "$repo_dir/.mindmap/scripts/"
+cp "$here"/scripts/{build.mjs,overview.mjs,competition.mjs,from-issues.mjs,milestones.mjs,refresh.mjs,publish.sh} "$repo_dir/.mindmap/scripts/"
 cp "$here"/assets/{template.html,overview.css} "$repo_dir/.mindmap/assets/"
 cp "$here/VERSION" "$repo_dir/.mindmap/VERSION"
 printf '# Mind map tools\n\nA copy of the product-mindmap skill'"'"'s build tools, so CI can rebuild the map. Refresh it by running setup-github.sh again.\nSettings: ../mindmap.config.json. Run: node .mindmap/scripts/refresh.mjs [--publish]\n' > "$repo_dir/.mindmap/README.md"
