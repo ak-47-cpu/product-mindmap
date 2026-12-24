@@ -210,3 +210,8 @@ test("the check rejects unknown, repeated and empty versions", () => {
   for (const needle of ['Two versions are called "MVP"', "versions[2] needs a name", 'version "v9" isn\'t in versions', "designed must be true or false"]) assert.ok(text.includes(needle), `missing: ${needle}\n${text}`)
   assert.match(check(tiny({ versions: [] })).errors.join("\n"), /versions must be a non-empty list/)
 })
+
+test("options.overview false opens straight on the map", () => {
+  assert.match(renderPage(tiny()), /mindmap-canvas/)
+  assert.doesNotMatch(renderPage(tiny({ options: { overview: false } })), /id="mindmap-canvas"/)
+})

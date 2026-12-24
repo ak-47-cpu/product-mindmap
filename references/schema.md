@@ -1,6 +1,6 @@
 # Map JSON schema
 
-One file per product. Only `product.name` and `areas` are required. The overview comes from these existing fields. It opens with the first non-empty journey, or shows product areas when no journey is recorded. It reuses the first three target personas and the existing Why text.
+One file per product. Only `product.name` and `areas` are required. The overview comes from these existing fields. It opens with the first non-empty journey, or shows product areas when no journey is recorded. It reuses the first three target personas and the existing Why text. Set `"options": { "overview": false }` to open straight on the map, for example when another page already gives the overview.
 
 ```jsonc
 {

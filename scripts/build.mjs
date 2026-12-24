@@ -375,7 +375,7 @@ export function writePersonas(map, dir) {
 const inlineJson = (value) => JSON.stringify(value).replace(/\uFFFD/g, "\\ufffd").replace(/</g, "\\u003c")
 const escHtml = (s) => String(s).replace(/[&<>"\uFFFD]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "\uFFFD": "&#xFFFD;" })[c])
 
-export function renderPage(map, { overview = true } = {}) {
+export function renderPage(map, { overview = map.options?.overview !== false } = {}) {
   const tpl = fs.readFileSync(TEMPLATE, "utf8")
   const { css, fontsUrl } = themeCss(map)
   const title = map.product.title ?? `${map.product.name} · Mind map`

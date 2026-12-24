@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 (2026-12-24)
+
+- `"options": { "overview": false }` opens the page straight on the map, for products whose own site already gives the overview.
+
 ## 1.2.0 (2026-12-24)
 
 Merges the strategy work that was built in a separate copy of the skill (`~/.agents/skills`) on 20 Dec, on top of 1.1.1.
