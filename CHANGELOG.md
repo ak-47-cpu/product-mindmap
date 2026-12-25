@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 (2026-12-25)
+
+- The people above the product wrap into rows that fit between the left and right area columns, so they never cover an area (five personas used to spill over Capture and the left side).
+- The counts on the product bubble stay on one line.
+
 ## 1.5.0 (2026-12-25)
 
 - **Tested is stricter.** A capability is tested only when every built feature ticket passed testing, not when one did. `"tested": true/false` decides it by hand; a number still counts tested tickets. Bug tickets count neither way.

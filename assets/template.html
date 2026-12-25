@@ -49,13 +49,13 @@ button{font:inherit;color:inherit}
 html.filtering :is(.area,.group,.journey,.step):not(.dim) .nb>small,html.filtering :is(.area,.group,.journey,.step):not(.dim) .sbar{opacity:.4}
 .mcount{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:var(--acc);color:#fff;font-family:var(--font);font-size:12px;font-weight:800;vertical-align:2px;box-shadow:var(--puff-sm)}
 
-.root .nb{width:210px;height:210px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:18px;
+.root .nb{width:210px;height:210px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:12px;
   background:radial-gradient(circle at 34% 26%,#fff 0 12%,var(--r1) 38%,var(--r2) 72%,var(--r3) 100%);
   box-shadow:inset -14px -18px 30px rgba(120,80,170,.18),inset 12px 12px 24px rgba(255,255,255,.9),0 30px 50px -22px rgba(120,80,170,.55)}
 .root h1{margin:0;font-family:var(--disp);font-size:27px;line-height:1;font-weight:800}
 .root small{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-top:4px}
-.root .beads{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:8px}
-.root .beads span{font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--c);color:var(--ci)}
+.root .beads{display:flex;gap:3px;justify-content:center;flex-wrap:nowrap;margin-top:8px}
+.root .beads span{font-size:10.5px;font-weight:800;padding:2px 5px;font-variant-numeric:tabular-nums;border-radius:999px;background:var(--c);color:var(--ci)}
 
 .area .nb,.journey .nb,.hood .nb{padding:16px 22px 16px 18px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;border-radius:32px;
   background:linear-gradient(160deg,#fff 0%,var(--soft) 55%,var(--c) 140%);box-shadow:var(--puff)}
@@ -566,9 +566,12 @@ function layout(nodes){const X=colX(nodes),root=nodes[0];
  root.side=0;root.x=-root.w/2;root.y=-root.h/2;
  const [right,left]=sides(root.vis);
  for(const [list,side] of [[right,1],[left,-1]]){list.forEach(sub);const H=list.reduce((a,c)=>a+c.sh,0)+GAPY[1]*Math.max(0,list.length-1);let y=-H/2;for(const c of list){place(c,y,side);y+=c.sh+GAPY[1]}}
- const row=nodes.filter(n=>n.kind==="persona"||n.k==="ghost:personas");if(row.length){const gap=18,tw=row.length*WID.persona+gap*(row.length-1),rh=Math.max(...row.map(n=>n.h)),ry=root.y-110-rh;
-  row.forEach((n,i)=>{n.side=0;n.x=-tw/2+i*(WID.persona+gap);n.y=ry+rh-n.h});
-  for(const c of nodes.filter(n=>n.kind==="pcard")){c.side=0;c.x=-c.w/2;c.y=ry-60-c.h}}
+ // The people sit above the root, in rows that fit between the left and right area columns, so they never cover an area.
+ const row=nodes.filter(n=>n.kind==="persona"||n.k==="ghost:personas");if(row.length){const gap=18,avail=2*(R0+INNER)-48,per=Math.max(1,Math.floor((avail+gap)/(WID.persona+gap))),rows=[];
+  for(let i=0;i<row.length;i+=per)rows.push(row.slice(i,i+per));
+  const hs=rows.map(r=>Math.max(...r.map(n=>n.h))),top=root.y-110-hs.reduce((a,b)=>a+b,0)-gap*(rows.length-1);let y=top;
+  rows.forEach((r,ri)=>{const tw=r.length*WID.persona+gap*(r.length-1);r.forEach((n,i)=>{n.side=0;n.x=-tw/2+i*(WID.persona+gap);n.y=y+hs[ri]-n.h});y+=hs[ri]+gap});
+  for(const c of nodes.filter(n=>n.kind==="pcard")){c.side=0;c.x=-c.w/2;c.y=top-60-c.h}}
  for(const c of nodes.filter(n=>n.k==="why")){c.side=0;c.x=-c.w/2;c.y=root.y+root.h+70}}
 
 // ---------- drawing ----------

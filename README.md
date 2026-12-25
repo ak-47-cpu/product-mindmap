@@ -32,7 +32,7 @@ Install it from GitHub into your agent's skills folder, then build the Fernly sa
 
 ```bash
 mkdir -p .claude/skills
-git clone --branch v1.5.0 --depth 1 https://github.com/ak-47-cpu/product-mindmap.git .claude/skills/product-mindmap
+git clone --branch v1.5.1 --depth 1 https://github.com/ak-47-cpu/product-mindmap.git .claude/skills/product-mindmap
 skill_dir=.claude/skills/product-mindmap
 node "$skill_dir/scripts/build.mjs" "$skill_dir/examples/fernly.map.json" fernly.html --personas-dir fernly-personas
 ```
